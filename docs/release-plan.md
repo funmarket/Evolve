@@ -60,7 +60,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Welcome, sign in and onboarding | Partial: configured email callback and draft route; real public mail and onboarding open |
 | Home and social feed | Partial: compact Home and a gated text-only Pulse slice verified locally; Following, Worlds and hosted acceptance remain |
 | Explore and discovery | Partial: discovery route; no public or private indexes wired |
-| Profile and Passport | Partial: [named Passport credit and hiring contact](passport-credit.md); staging API/browser fixture verified; [private cover](passport-profile-media.md) passed hosted acceptance; visitor profiles and company media remain open |
+| Profile and Passport | Partial: [named Passport credit and hiring contact](passport-credit.md); staging API/browser fixture verified; [private cover](passport-profile-media.md) passed hosted acceptance; optional private professional details passed hosted acceptance; visitor profiles, credentials, work history and company media remain open |
 | Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) staging API/DAL and published web bundle verified; ORIGIN and Passport are separate gates |
 | Lock and confidential access | Partial: [ORIGIN registration and named-account grant controls](origin-registration.md); staging API grant/revoke, signed receipt and separately opted-in funding inquiry verified |
 | Gateway and companies | Partial: staging named funding inquiry verified; company verification, onboarding and open opportunities remain out of this slice |
@@ -136,6 +136,10 @@ Current delivery order: Home/navigation → Pulse → Link/Messages → Notifica
 Exact staging application revision `81fbac6aa153991a550baf53da95d0d0824b89ae`, [CI 47043213896](https://github.com/funmarket/Evolve/actions/runs/47043213896), Railway `47380fe9-98ef-4841-8c6c-11501913c5b1`, Vercel `dpl_77t19U41BjVeVnFqQpJ5MsGfUTyP`. Staging Supabase records `evolve_0009_organizations_foundation` version `20261203053249`; both company tables have forced RLS, anon and authenticated have no schema usage, and app runtime cannot update verification. Hosted Chromium at 390px used two disposable real Supabase sessions; private creation, anonymous and unrelated denial, pending name-only disclosure, named acceptance/read, denied editing, revocation and no horizontal overflow passed. Both fixtures and their company/invitation were removed. Company verification, reviewer tools, directory and downstream opportunity workflow are not part of this tranche.
 
 Company track: verify the revised company verification workflow on staging before [Permissioned Discovery](permissioned-discovery.md). Do not call company verification or Gateway/Scout delivered.
+
+### Hosted private professional details acceptance
+
+On 2026-12-03, [staging Passport](https://evolve-funmarket-dev.vercel.app/profile) served revision `c67975f229b7294faff21b5809d229aae168441b` ([CI 47156373631](https://github.com/funmarket/Evolve/actions/runs/47156373631), 85 tests passed). Railway deployment `84b7ce04-e1b4-413e-a33a-057e38765011` was successful; Vercel `dpl_HpAPeAyd59nX1e3vnYECumpLJCsR` was Ready with the staging alias. Staging migration `evolve_0018_passport_professional_details` is recorded as `20261203171417`; forced owner-only RLS and no direct anonymous/authenticated reads were confirmed. Hosted API and Chromium with two disposable accounts verified optional About, Skills, HTTPS portfolio links and Availability, owner-only save/preview/reload, guest and cross-account denial, no crossover into the credit response, canonical drawer identity, and no horizontal overflow at 320/360/375/390/393/412/430/1280 px. Synthetic values were cleared afterward. Visitor profiles, credentials and GigSwap work history remain open. No production or main deployment was made.
 
 ### Hosted Passport cover acceptance
 
