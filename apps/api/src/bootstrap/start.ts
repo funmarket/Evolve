@@ -1,3 +1,5 @@
+import {makeNotificationsHandler} from '../modules/notifications/http/notifications.ts';
+import {makePgNotifications} from '../modules/notifications/infrastructure/pgNotifications.ts';
 import {makeLinkHandler} from '../modules/link/http/link.ts';
 import {makePgLink} from '../modules/link/infrastructure/pgLink.ts';
 import { makePulseHandler } from '../modules/pulse/http/pulse.ts';
@@ -90,6 +92,9 @@ async function start() {
     const linkEnabled=process.env.EVOLVE_LINK_ENABLED==='true';
     if(linkEnabled)await database.verifyLinkRuntime();
     const linkHandler=makeLinkHandler(linkEnabled?makePgLink(database.db):null,resolveActor);
+    const notificationsEnabled=linkEnabled&&process.env.EVOLVE_NOTIFICATIONS_ENABLED==='true';
+    if(notificationsEnabled)await database.verifyNotificationsRuntime();
+    const notificationsHandler=makeNotificationsHandler(notificationsEnabled?makePgNotifications(database.db):null,resolveActor);
     const pulseEnabled=process.env.EVOLVE_PULSE_ENABLED==='true';
     if(pulseEnabled)await database.verifyPulseRuntime();
     const pulseHandler=makePulseHandler(pulseEnabled?makePgPulse(database.db):null,resolveActor);
@@ -105,6 +110,7 @@ async function start() {
     const close=async()=>{if(sweep)clearInterval(sweep);await sweeping;await database.close();};
     const server = makeHttpServer(origin.origin, request=>{
       const path=new URL(request.url).pathname;
+      if(path==='/api/v1/notifications'||path.startsWith('/api/v1/notifications/'))return notificationsHandler(request);
       if(path.startsWith('/api/v1/link/'))return linkHandler(request);
       if(path==='/api/v1/pulse'||path.startsWith('/api/v1/pulse/'))return pulseHandler(request);
       if(path.startsWith('/api/v1/discovery/'))return discoveryHandler(request);

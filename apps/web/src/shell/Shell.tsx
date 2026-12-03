@@ -16,6 +16,8 @@ import {OrganizationsPage,organizationsAvailable} from '../features/organization
 import {organizationCopy} from '../features/organizations/copy.ts';
 import {PassportPage} from '../features/passport/PassportPage.tsx';
 import {GigsPage} from '../features/gigs/GigsPage.tsx';
+import {notificationCopy} from '../features/notifications/copy.ts';
+import {useUnreadNotifications} from '../features/notifications/useUnreadNotifications.ts';
 import {NotificationsPage} from '../features/notifications/NotificationsPage.tsx';
 import {useScrollNavigation} from './useScrollNavigation.ts';
 import {primaryNavigation,notificationPath} from './navigation.ts';
@@ -37,6 +39,9 @@ export function Shell() {
  const [panel,setPanel]=useState<'drawer'|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
  const loc=useLocation();
+ const [notifyRevision,setNotifyRevision]=useState(0);
+ const unread=useUnreadNotifications(webSession,notifyRevision,loc.pathname);
+ const unreadLabel=notificationCopy(preferences.locale).unread;
  const navHidden=useScrollNavigation(loc.pathname);
  const t=(key:Label)=>messages[preferences.locale][key];
  const dir=direction(preferences.locale);
@@ -49,7 +54,7 @@ export function Shell() {
  <header className="topbar" dir={dir.shell}><div className="header-inner">
   <button className="avatar" aria-label={t('account')} aria-haspopup="dialog" aria-expanded={panel==='drawer'} onClick={e=>open(e.currentTarget)}><UserRound size={19} aria-hidden/></button>
   <Link className="wordmark" to="/" aria-label="EVOLVE"><i aria-hidden/>EVOLVE</Link>
-  <NavLink className="header-alert" data-tone="coral" to={notificationPath} aria-label={t('notifications')}><Bell size={21} aria-hidden/></NavLink>
+  <NavLink className="header-alert" data-tone="coral" to={notificationPath} aria-label={unread?`${t('notifications')} · ${unreadLabel}: ${unread.toLocaleString(preferences.locale)}`:t('notifications')}><Bell size={21} aria-hidden/>{unread>0&&<span className="header-alert-count" aria-hidden>{unread>99?'99+':unread.toLocaleString(preferences.locale)}</span>}</NavLink>
  </div></header>
  <main className="content" dir={dir.content}>
   <Routes>
@@ -58,7 +63,7 @@ export function Shell() {
    <Route path="/cast" element={<CastPage locale={preferences.locale}/>}/>
    <Route path="/explore" element={permissionedDiscoveryAvailable?<DiscoveryPage session={webSession} locale={preferences.locale}/>:empty('explore','subtitle')}/><Route path="/messages" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/messages/:id" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
-   <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
+   <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t} locale={preferences.locale} session={webSession} onRead={()=>setNotifyRevision(v=>v+1)}/>}/>
    {organizationsAvailable&&<Route path="/organizations" element={<OrganizationsPage session={webSession} locale={preferences.locale}/>}/>}
    <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>
    <Route path="/signin" element={<DraftSignIn locale={preferences.locale} webSession={webSession}/>}/>

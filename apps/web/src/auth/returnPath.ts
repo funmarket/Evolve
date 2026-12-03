@@ -1,7 +1,7 @@
 const key = 'evolve.auth.return';
 
 export function safeDraftReturn(path: unknown): string {
-  return typeof path === 'string' && (path==='/'||/^\/messages(?:\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})?$/i.test(path)||/^\/posts\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(path)||path==='/profile'||path==='/organizations'||path==='/explore'||/^\/drafts(?:\/(?:new|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}))?$/i.test(path))
+  return typeof path === 'string' && (path==='/'||path==='/notifications'||/^\/messages(?:\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})?$/i.test(path)||/^\/posts\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(path)||path==='/profile'||path==='/organizations'||path==='/explore'||/^\/drafts(?:\/(?:new|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}))?$/i.test(path))
     ? path : '/drafts';
 }
 
