@@ -1,0 +1,16 @@
+{
+  "name": "evolve-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "dev": "npm run dev -w @evolve/web",
+    "build": "npm run build -w @evolve/web",
+    "typecheck": "npm run typecheck -w @evolve/web",
+    "preview": "npm run preview -w @evolve/web",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  }
+}
