@@ -69,6 +69,7 @@ function SignedOrganizations({user,locale}:{user:string;locale:Locale}){
    {!data.companies.length&&editor===null&&<p className="org-panel">{c.empty}</p>}
    <ul className="org-list">{data.companies.map(company=><li className="org-panel" key={company.id}>
     <h2><bdi>{company.name}</bdi></h2><p className="org-meta">{company.verification==='verified'?v.verified:c.private} · {c[company.role]}</p>
+    {company.verification==='verified'&&<p className="org-reference">{c.companyReference}: <bdi dir="ltr">{company.id}</bdi></p>}
     {company.summary&&<p dir="auto">{company.summary}</p>}
     {company.role==='owner'&&<div className="org-actions">
      <button className="ui-pill" type="button" disabled={busy} onClick={()=>open(company)}>{c.edit}</button>

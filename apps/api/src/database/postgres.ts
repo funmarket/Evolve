@@ -62,9 +62,15 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
       await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
+    verifyDiscoveryRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT id FROM discovery.teasers LIMIT 0');
+      await tx.query('SELECT id FROM discovery.review_teasers(NULL,NULL) LIMIT 0');
+    }),
     verifyOrganizationVerificationRuntime: () => db.transaction(async tx => {
       await tx.query('SELECT id FROM organizations.verification_cases LIMIT 0');
       await tx.query('SELECT organizations.is_verification_reviewer()');
+      const {rows}=await tx.query<{ready:boolean}>("SELECT to_regprocedure('organizations.decide_verification(uuid,text,text,text,text)') IS NOT NULL AS ready");
+      if(!rows[0]?.ready)throw new Error('Expected independent representation review migration');
     }),
     verifyOrganizationsRuntime: () => db.transaction(async tx => {
       await tx.query('SELECT id FROM organizations.companies LIMIT 0');

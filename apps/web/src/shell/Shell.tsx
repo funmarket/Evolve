@@ -1,3 +1,4 @@
+import {DiscoveryPage,permissionedDiscoveryAvailable} from '../features/discovery/DiscoveryPage.tsx';
 import {useState,useRef,useEffect} from 'react';
 import {NavLink,Link,Route,Routes,useLocation} from 'react-router-dom';
 import {Compass,House,Plus,MessageCircle,UserRound,Settings2,ArrowUpRight,Bell,BriefcaseBusiness,Building2} from 'lucide-react';
@@ -49,7 +50,7 @@ export function Shell() {
  <main className="content" dir={dir.content}>
   <Routes>
    <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/>
-   <Route path="/explore" element={empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
+   <Route path="/explore" element={permissionedDiscoveryAvailable?<DiscoveryPage session={webSession} locale={preferences.locale}/>:empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
    {organizationsAvailable&&<Route path="/organizations" element={<OrganizationsPage session={webSession} locale={preferences.locale}/>}/>}
    <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>
