@@ -1,3 +1,5 @@
+import {makeOrganizationsHandler} from '../modules/organizations/http/organizations.ts';
+import {makePgOrganizations} from '../modules/organizations/infrastructure/pgOrganizations.ts';
 import {makeAvatarHandler} from '../modules/media/http/avatar.ts';
 import {makeAvatarMedia} from '../modules/media/application/avatarMedia.ts';
 import {makePgMediaRepository} from '../modules/media/infrastructure/pgMedia.ts';
@@ -68,6 +70,9 @@ async function start() {
       accessKeyId:required('EVOLVE_R2_ACCESS_KEY_ID'),secretAccessKey:required('EVOLVE_R2_SECRET_ACCESS_KEY'),
     }),processAvatar):null;
     const avatarHandler=makeAvatarHandler(media,resolveActor);
+    const organizationsEnabled=process.env.EVOLVE_ORGANIZATIONS_ENABLED==='true';
+    if(organizationsEnabled)await database.verifyOrganizationsRuntime();
+    const organizationsHandler=makeOrganizationsHandler(organizationsEnabled?makePgOrganizations(database.db):null,resolveActor);
     let sweep:ReturnType<typeof setInterval>|undefined;
     let sweeping:Promise<unknown>|undefined;
     if(media) {
@@ -80,6 +85,7 @@ async function start() {
     const close=async()=>{if(sweep)clearInterval(sweep);await sweeping;await database.close();};
     const server = makeHttpServer(origin.origin, request=>{
       const path=new URL(request.url).pathname;
+      if(path==='/api/v1/organizations'||path.startsWith('/api/v1/organizations/'))return organizationsHandler(request);
       if(path==='/api/v1/passport/avatar'||path.startsWith('/api/v1/passport/avatar/'))return avatarHandler(request);
       if(path==='/api/v1/funding-inquiries')return fundingHandler(request);
       if(path.startsWith('/api/v1/origin/'))return originHandler(request);

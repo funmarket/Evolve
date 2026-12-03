@@ -62,6 +62,10 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
       await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
+    verifyOrganizationsRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT id FROM organizations.companies LIMIT 0');
+      await tx.query('SELECT id FROM organizations.representatives LIMIT 0');
+    }),
     verifyMediaRuntime: () => db.transaction(async tx => {
       await tx.query('SELECT id FROM media.assets LIMIT 0');
       await tx.query('SELECT avatar_asset_id FROM passport.profiles LIMIT 0');
