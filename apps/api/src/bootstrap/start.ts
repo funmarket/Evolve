@@ -16,7 +16,7 @@ import {makeAvatarHandler} from '../modules/media/http/avatar.ts';
 import {makeAvatarMedia} from '../modules/media/application/avatarMedia.ts';
 import {makePgMediaRepository} from '../modules/media/infrastructure/pgMedia.ts';
 import {makeR2Storage} from '../modules/media/infrastructure/r2.ts';
-import {processAvatar} from '../modules/media/infrastructure/processing.ts';
+import {processAvatar,processCover} from '../modules/media/infrastructure/processing.ts';
 import {MAX_AVATAR_BYTES} from '../modules/media/domain/policy.ts';
 import {makePassportAvatarReferences} from '../modules/passport/infrastructure/avatarReferences.ts';
 import {lockShareTransition} from '../modules/lock/infrastructure/lockShareTransition.ts';
@@ -77,10 +77,16 @@ async function start() {
     // The operator may enable this only after the actual private R2 provider is verified.
     const mediaEnabled=passportEnabled&&process.env.EVOLVE_MEDIA_R2_VERIFIED==='true'&&process.env.EVOLVE_MEDIA_ENABLED==='true';
     if(mediaEnabled)await database.verifyMediaRuntime();
-    const media=mediaEnabled?makeAvatarMedia(makePgMediaRepository(database.db,makePassportAvatarReferences()),makeR2Storage({
+    const storage=mediaEnabled?makeR2Storage({
       accountId:required('EVOLVE_R2_ACCOUNT_ID'),bucket:required('EVOLVE_R2_BUCKET'),
       accessKeyId:required('EVOLVE_R2_ACCESS_KEY_ID'),secretAccessKey:required('EVOLVE_R2_SECRET_ACCESS_KEY'),
-    }),processAvatar):null;
+    }):null;
+    const media=storage?makeAvatarMedia(makePgMediaRepository(database.db,makePassportAvatarReferences()),storage,processAvatar):null;
+    const coverEnabled=storage!==null&&process.env.EVOLVE_PASSPORT_COVER_ENABLED==='true';
+    if(coverEnabled)await database.verifyCoverMediaRuntime();
+    const cover=coverEnabled&&storage?makeAvatarMedia(
+      makePgMediaRepository(database.db,makePassportAvatarReferences('cover'),'passport-cover'),storage,processCover,'passport-cover'):null;
+    const coverHandler=makeAvatarHandler(cover,resolveActor,'/api/v1/passport/cover');
     const avatarHandler=makeAvatarHandler(media,resolveActor);
     const organizationsEnabled=process.env.EVOLVE_ORGANIZATIONS_ENABLED==='true';
     if(organizationsEnabled)await database.verifyOrganizationsRuntime();
@@ -107,7 +113,7 @@ async function start() {
     let sweeping:Promise<unknown>|undefined;
     if(media) {
       sweep=setInterval(()=>{
-        if(!sweeping)sweeping=media.reconcile().catch(()=>{console.error('Media reconciliation failed');})
+        if(!sweeping)sweeping=Promise.all([media.reconcile(),...(cover?[cover.reconcile()]:[])]).catch(()=>{console.error('Media reconciliation failed');})
           .finally(()=>{sweeping=undefined;});
       },60_000);
       sweep.unref();
@@ -122,12 +128,13 @@ async function start() {
       if(path.startsWith('/api/v1/discovery/'))return discoveryHandler(request);
       if(path==='/api/v1/organizations/verification'||path.startsWith('/api/v1/organizations/verification/'))return verificationHandler(request);
       if(path==='/api/v1/organizations'||path.startsWith('/api/v1/organizations/'))return organizationsHandler(request);
+      if(path==='/api/v1/passport/cover'||path.startsWith('/api/v1/passport/cover/'))return coverHandler(request);
       if(path==='/api/v1/passport/avatar'||path.startsWith('/api/v1/passport/avatar/'))return avatarHandler(request);
       if(path==='/api/v1/funding-inquiries')return fundingHandler(request);
       if(path.startsWith('/api/v1/origin/'))return originHandler(request);
       if(path==='/api/v1/passport'||path.startsWith('/api/v1/passport/'))return passportHandler(request);
       return draftHandler(request);
-    },{avatarUploadMax:media?MAX_AVATAR_BYTES:undefined});
+    },{avatarUploadMax:media?MAX_AVATAR_BYTES:undefined,coverUploadMax:cover?MAX_AVATAR_BYTES:undefined});
     server.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log('EVOLVE private API listening on port '+port));
     server.once('error', () => {
       console.error('EVOLVE could not start its HTTP server');

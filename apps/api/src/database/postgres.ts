@@ -111,6 +111,11 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM media.assets LIMIT 0');
       await tx.query('SELECT avatar_asset_id FROM passport.profiles LIMIT 0');
     }),
+    verifyCoverMediaRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT cover_asset_id FROM passport.profiles LIMIT 0');
+      const {rows}=await tx.query<{ok:boolean}>("SELECT has_function_privilege(current_user,'media.claim_image_cleanup(text)','EXECUTE') AS ok");
+      if(!rows[0]?.ok)throw new Error('Cover media cleanup is not configured');
+    }),
     close: () => pool.end(),
   };
 }

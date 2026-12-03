@@ -22,17 +22,17 @@ async function boundedBody(request:Request){
  }finally{reader.releaseLock();}
 }
 
-export function makeAvatarHandler(media:AvatarMedia|null,resolve:ResolveVerifiedActor){
+export function makeAvatarHandler(media:AvatarMedia|null,resolve:ResolveVerifiedActor,path=avatarPath){
  return async(request:Request)=>{
   const url=new URL(request.url);
-  if(url.pathname!==avatarPath&&url.pathname!==avatarPath+'/status')return fail(404,'not_found');
+  if(url.pathname!==path&&url.pathname!==path+'/status')return fail(404,'not_found');
   try{
    const actor=await resolve(request);
    if(!actor)return fail(401,'authentication_required');
    if(url.pathname.endsWith('/status')&&request.method==='GET'&&!url.search)
     return data({enabled:Boolean(media),hasAvatar:media?await media.exists(actor.accountId):false});
    if(!media)return fail(503,'media_requires_verified_provider');
-   if(request.method==='GET'&&url.pathname===avatarPath){
+   if(request.method==='GET'&&url.pathname===path){
     const value=url.searchParams.get('variant')??'card';
     const variant=AVATAR_VARIANTS.find(x=>x===value);
     if(!variant||[...url.searchParams.keys()].some(x=>x!=='variant')||url.searchParams.getAll('variant').length>1)return fail(400,'invalid_variant');
@@ -40,7 +40,7 @@ export function makeAvatarHandler(media:AvatarMedia|null,resolve:ResolveVerified
     if(!image)return fail(404,'not_found');
     return new Response(new Uint8Array(image),{headers:{...baseHeaders,'Content-Type':'image/webp','Cross-Origin-Resource-Policy':'same-site'}});
    }
-   if(url.pathname!==avatarPath||url.search)return fail(404,'not_found');
+   if(url.pathname!==path||url.search)return fail(404,'not_found');
    if(request.method==='DELETE')return data({removed:await media.remove(actor.accountId)});
    if(request.method!=='POST')return fail(405,'method_not_allowed');
    const type=request.headers.get('Content-Type')??'';

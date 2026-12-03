@@ -24,6 +24,7 @@ async function readBody(request: IncomingMessage, maximumBody: number): Promise<
 
 export function makeHttpServer(origin: string, handler: Handler, options: {
   avatarUploadMax?:number;
+  coverUploadMax?:number;
 }={}) {
   return createServer({ requestTimeout: 15_000, headersTimeout: 10_000, maxHeaderSize: 16_384 }, async (request, response) => {
     try {
@@ -44,10 +45,11 @@ export function makeHttpServer(origin: string, handler: Handler, options: {
         response.end('{"ok":true}');
         return;
       }
-      const isAvatar=path==='/api/v1/passport/avatar'&&request.method==='POST';
-      if(isAvatar&&!request.headers.authorization){request.resume();return json(response,401,'authentication_required');}
-      if(isAvatar&&!options.avatarUploadMax){request.resume();return json(response,503,'media_requires_verified_provider');}
-      const body = await readBody(request,isAvatar?(options.avatarUploadMax??defaultMaximumBody):defaultMaximumBody);
+      const imageRoute=request.method==='POST'&&['/api/v1/passport/avatar','/api/v1/passport/cover'].includes(path);
+      const imageMax=path==='/api/v1/passport/cover'?options.coverUploadMax:options.avatarUploadMax;
+      if(imageRoute&&!request.headers.authorization){request.resume();return json(response,401,'authentication_required');}
+      if(imageRoute&&!imageMax){request.resume();return json(response,503,'media_requires_verified_provider');}
+      const body = await readBody(request,imageRoute?(imageMax??defaultMaximumBody):defaultMaximumBody);
       if (body === false) {
         request.resume();
         return json(response, 413, 'body_too_large');

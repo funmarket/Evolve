@@ -11,6 +11,7 @@ import {originCopy} from '../origin/copy.ts';
 import {uuid} from '../origin/api.ts';
 import {RestrictedImageUpload} from '../media/RestrictedImageUpload.tsx';
 import {mediaCopy} from '../media/copy.ts';
+import {coverCopy} from './coverCopy.ts';
 import {FundingInbox} from './FundingInbox.tsx';
 import {passportCopy,passportControls} from './copy.ts';
 
@@ -85,6 +86,8 @@ function SignedPassport({user,locale,candidate}:{user:string;locale:Locale;candi
    </form>
    {model.profile&&<RestrictedImageUpload path="/api/v1/passport/avatar" user={user}
      labels={{...mediaCopy(locale),loading:common.loading,error:common.fail,saved:controls.save}}/>}
+   {model.profile&&<RestrictedImageUpload path="/api/v1/passport/cover" user={user} kind="cover"
+     labels={{...coverCopy(locale),loading:common.loading,error:common.fail,saved:controls.save}}/>}
    <h2>{c.share}</h2>
    {!closed.length&&<p>{c.empty} <Link to="/drafts">{common.drafts}</Link></p>}
    {cursor&&<button type="button" className="ui-pill" disabled={busy} onClick={()=>void run(async signal=>{

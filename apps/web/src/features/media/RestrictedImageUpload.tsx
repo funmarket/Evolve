@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {privateApi,privateResponse,PrivateApiError} from '../../auth/privateApi.ts';
+import './imagePreview.css';
 
 type Labels={label:string;hint:string;upload:string;remove:string;loading:string;error:string;saved:string;invalid:string};
-type Props={path:string;user:string;labels:Labels};
+type Props={path:string;user:string;labels:Labels;kind?:'avatar'|'cover'};
 const TYPES=['image/jpeg','image/png','image/webp'];
-export function RestrictedImageUpload({path,user,labels:c}:Props){
+export function RestrictedImageUpload({path,user,labels:c,kind='avatar'}:Props){
  const [enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
  const [file,setFile]=useState<File|null>(null);
  const [status,setStatus]=useState(''),[src,setSrc]=useState<string|null>(null);
@@ -48,7 +49,7 @@ export function RestrictedImageUpload({path,user,labels:c}:Props){
  if(!enabled)return null;
  return <section className="forge-panel" aria-label={c.label}>
   <h2>{c.label}</h2><p>{c.hint}</p>
-  {src&&<img className="passport-avatar" src={src} alt={c.label} width="100" height="100"/>}
+  {src&&<img className={kind==='cover'?'profile-media-cover':'passport-avatar'} src={src} alt={c.label} width={kind==='cover'?1200:100} height={kind==='cover'?400:100}/>}
   <label>{c.label}<input key={version} type="file" accept={TYPES.join(',')} disabled={busy} onChange={event=>{
    const picked=event.target.files?.[0]??null;setError(null);setStatus('');
    if(picked&&(!TYPES.includes(picked.type)||picked.size>3*1024*1024)){setFile(null);setError(c.invalid);}

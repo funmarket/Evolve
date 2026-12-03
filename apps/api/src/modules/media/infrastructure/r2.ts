@@ -4,7 +4,7 @@ import type {MediaStorage} from '../application/storage.ts';
 const TIMEOUT=10_000;
 type R2Config={accountId:string;bucket:string;accessKeyId:string;secretAccessKey:string};
 
-// Only a canonical R2 host and typed avatar keys can reach this adapter.
+// Only a canonical R2 host and typed profile image keys can reach this adapter.
 export function makeR2Storage(config:R2Config):MediaStorage{
  if(!/^[0-9a-f]{32}$/.test(config.accountId)||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(config.bucket)||
    !config.accessKeyId||!config.secretAccessKey)throw new TypeError('Invalid R2 configuration');
@@ -14,7 +14,7 @@ export function makeR2Storage(config:R2Config):MediaStorage{
   requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED',maxAttempts:1,
  });
  const key=(Key:string)=>{
-  if(!/^passport-avatar\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/(thumb|card)\.webp$/.test(Key))throw new TypeError('Invalid storage object key');
+  if(!/^passport-(?:avatar|cover)\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/(thumb|card)\.webp$/.test(Key))throw new TypeError('Invalid storage object key');
   return {Bucket:config.bucket,Key};
  };
  const options=()=>({abortSignal:AbortSignal.timeout(TIMEOUT)});
