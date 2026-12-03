@@ -77,7 +77,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Finalize domain ownership | Partial: Forge/Identity owners; broader capability map open |
 | Define database model and relationships | Partial: schema and migrations for Identity and Forge only |
 | Define API contracts and authorization | Partial: private draft API, bearer verification and RLS |
-| Define Global Media rules | Partial: [Global Media](global-media.md) has local Passport lifecycle and private R2 adapter; linked account requires R2 checkout, live storage tests and upload gate remain open |
+| Define Global Media rules | Partial: [Global Media](global-media.md) has local Passport lifecycle and private R2 adapter; private Standard R2 bucket `evolve-staging-media` exists with r2.dev disabled and no attached custom domains; scoped S3 credentials and hosted acceptance remain open |
 | Define financial and blockchain boundaries | Partial: web Solana direction, Telegram restriction and mainnet gates |
 | Define internal AI workflows | Partial: [authenticated Cloudflare adapter](internal-ai.md) with all four synthetic hosted operations and privacy denials verified; no user workflow, downstream matching or moderation enabled |
 | Define integration and acceptance tests | Partial: private-draft and shell checks; broader acceptance open |
@@ -91,7 +91,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Establish architecture enforcement and CI | Partial: CI typechecks/tests/builds; architecture gates incomplete |
 | Configure isolated infrastructure | Partial: isolated development web/API/database; release readiness open |
 | Implement shared Web/Telegram identity | Open: verified Telegram init data and explicit linking |
-| Implement application shell and media foundations | Partial: app shell implemented; Global Media candidate verified locally, actual R2 verification pending |
+| Implement application shell and media foundations | Partial: app shell implemented; Global Media candidate CI/local lifecycle verified; staging database and R2 control-plane checks passed, gated app runtime not deployed |
 
 ## Stage 5 — Feature implementation
 
@@ -113,4 +113,6 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Measure retention and successful collaborations | Open: reliable metrics need live cohorts |
 | Prepare Android and iOS releases | Open: no production native builds |
 
-Current delivery order: Global Media → Organizations → Permissioned Discovery → Gateway & Scout. Do not enable uploads or mark Global Media complete with local test evidence only.
+Current delivery order: Global Media → Organizations → Permissioned Discovery → Gateway & Scout. Do not enable uploads or mark Global Media complete with local test or Cloudflare REST evidence only.
+
+**Global Media staging gate, 2026-12-03 (still open).** Candidate `ae38c088a26512aa35ac1cc0cd765f5b397a3db4` passed [CI 47034152722](https://github.com/funmarket/Evolve/actions/runs/47034152722). In EVOLVE staging Supabase, migration `evolve_0008_global_media` is recorded as `20261203044003`; verified forced RLS, three ownership policies, the Passport owner-scoped FK, no `anon`/`authenticated` schema usage, no anonymous cleanup execution, and zero assets. Cloudflare management API verified Standard/WEUR bucket settings and synthetic PUT, listing, overwrite, deletion, and zero residual probe keys. The connector did not return object bytes and lacked token-management permission. This is not signed S3 adapter/byte-read-back evidence, an app authorization test, or the orphan reconciliation gate. The staging API/web revisions remain `d76bf055b1d4c64583442b0ff279d7cb3a8d55f5` (Railway `28e3310c-79ca-4eff-b64d-d46ab4a20e36`; Vercel `dpl_DnoGofJSiUHJvxJju9WaT136SUzp`). Uploads remain disabled; hosted two-account tests, failed replacement retention, reconciliation, and Forge/fingerprint-only ORIGIN/Passport regressions are pending. Public media, confidential documents, video and original evidence storage are separate, unverified capabilities.
