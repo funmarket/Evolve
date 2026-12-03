@@ -13,3 +13,10 @@ All mutations compare the expected revision; version capture and project mutatio
 Apply `0003_forge_lifecycle.sql` to the dedicated development database before deploying the new Railway revision, and verify Railway health and owner/cross-account API behavior before promoting the Vercel bundle. Old clients can still create and edit drafts during migration. Roll back application deployments if verification fails; leave the additive schema and history intact. Do not roll back by deleting history, particularly after any lifecycle transition.
 
 Local evidence: 33 tests, typecheck and build. Chromium at 390 px against the test auth and real disposable PGlite/API passed create with objectives/team, reload, close, archive, version history, read-only UI and second-account denial. Hosted migration and exact deployed commit are separate evidence.
+
+## Verified staging rollout
+
+- Feature revision: `2bc78e7214ef30727eb590cd2771130ccdea5d0c`; [CI](https://github.com/funmarket/Evolve/actions/runs/47027935582) passed.
+- Supabase applied `evolve_0003_forge_lifecycle`. Live inspection confirmed forced RLS, an enabled snapshot trigger, reader-only runtime grants on history and no browser role read grant.
+- Railway and Vercel are on the feature revision. A live HTTP smoke test using two disposable real Supabase accounts verified owner creation/readback, close, rejection of edits after closure, archive, preserved history, private/no-store responses and foreign/guest denials. A separate 390px Chromium run exercised visible controls against the local fixture; the public staging bundle and draft deep link were verified after release.
+- Forge does not publish, grant access, record an actual member, issue ORIGIN evidence, or create Passport credit.

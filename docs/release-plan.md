@@ -60,7 +60,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Home and social feed | Partial: Home entry; social feed not connected |
 | Explore and discovery | Partial: discovery route; no public or private indexes wired |
 | Profile and Passport | Open: Passport credits, profile and sharing controls |
-| Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) passed local integration and browser checks; hosted rollout is a separate gate |
+| Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) staging API/DAL and published web bundle verified; ORIGIN and Passport are separate gates |
 | Lock and confidential access | Open: ORIGIN, proofs, grants and revocation |
 | Gateway and companies | Open: opt-in company membership, opportunities and requests |
 | GigSwap and Contracts | Partial: Gigs shell only; hiring, milestones and contracts not connected |
