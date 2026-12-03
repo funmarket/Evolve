@@ -25,7 +25,7 @@ export function makePgVerification(database:TransactionalDatabase):VerificationR
     WHERE c.id=$3 AND c.owner_account_id=$2 AND c.verification='unverified'
     ON CONFLICT DO NOTHING RETURNING id`,
    [randomUUID(),actor,evidence.companyId,evidence.jurisdiction,evidence.registryReference,evidence.registryUrl])).rows[0]??null),
-  decide:(actor,id,action,reason)=>run(actor,async q=>(await q.query<{ok:boolean}>(
-   'SELECT organizations.decide_verification($1,$2,$3) AS ok',[id,action,reason])).rows[0]?.ok===true),
+  decide:(actor,id,action,reason,authority)=>run(actor,async q=>(await q.query<{ok:boolean}>(
+   'SELECT organizations.decide_verification($1,$2,$3,$4,$5) AS ok',[id,action,reason,authority?.method??null,authority?.reference??null])).rows[0]?.ok===true),
  };
 }

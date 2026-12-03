@@ -28,6 +28,11 @@ CREATE TABLE organizations.verification_cases(
  CHECK((state='pending')=(decided_at IS NULL))
 );
 CREATE UNIQUE INDEX organizations_one_pending_case ON organizations.verification_cases(company_id) WHERE state='pending';
+-- Normalize separators and case so copied public registry identifiers cannot create
+-- two simultaneously verified internal identities in the same jurisdiction.
+CREATE UNIQUE INDEX organizations_one_verified_registry_identity
+ ON organizations.verification_cases(jurisdiction,(upper(regexp_replace(registry_reference,'[[:space:][:punct:]]','','g'))))
+ WHERE state='approved';
 CREATE INDEX organizations_case_owner ON organizations.verification_cases(owner_account_id,opened_at DESC);
 CREATE TABLE organizations.verification_events(
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -36,8 +41,11 @@ CREATE TABLE organizations.verification_events(
  reviewer_account_id uuid NOT NULL REFERENCES identity.accounts(id) ON DELETE RESTRICT,
  action text NOT NULL CHECK(action IN ('approve','reject','revoke')),
  reason text NOT NULL CHECK(char_length(btrim(reason)) BETWEEN 8 AND 500),
+ authority_method text CHECK(authority_method IN ('official_company_contact','independent_official_domain')),
+ authority_reference text CHECK(char_length(btrim(authority_reference)) BETWEEN 12 AND 300),
  occurred_at timestamptz(3) NOT NULL DEFAULT statement_timestamp(),
- CHECK(owner_account_id<>reviewer_account_id)
+ CHECK(owner_account_id<>reviewer_account_id),
+ CHECK((action='approve')=(authority_method IS NOT NULL AND authority_reference IS NOT NULL))
 );
 CREATE INDEX organizations_verification_event_order ON organizations.verification_events(case_id,id);
 
@@ -91,7 +99,7 @@ REVOKE ALL ON FUNCTION organizations.capture_legal_name(),organizations.keep_ver
 CREATE TRIGGER organizations_verification_capture_name BEFORE INSERT ON organizations.verification_cases FOR EACH ROW EXECUTE FUNCTION organizations.capture_legal_name();
 CREATE TRIGGER organizations_verification_keep_name BEFORE UPDATE ON organizations.companies FOR EACH ROW EXECUTE FUNCTION organizations.keep_verified_name();
 
-CREATE FUNCTION organizations.decide_verification(case_key uuid,decision text,reason_text text) RETURNS boolean
+CREATE FUNCTION organizations.decide_verification(case_key uuid,decision text,reason_text text,method text,authority_text text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
  actor uuid := NULLIF(current_setting('evolve.actor_id',true),'')::uuid;
@@ -101,13 +109,19 @@ DECLARE
 BEGIN
  IF NOT organizations.is_verification_reviewer() OR decision IS NULL OR decision NOT IN ('approve','reject','revoke')
   OR reason_text IS NULL OR char_length(btrim(reason_text)) NOT BETWEEN 8 AND 500 THEN RETURN false; END IF;
+ IF decision='approve' THEN
+  IF method IS NULL OR method NOT IN ('official_company_contact','independent_official_domain')
+    OR authority_text IS NULL OR char_length(btrim(authority_text)) NOT BETWEEN 12 AND 300 THEN RETURN false; END IF;
+ ELSIF method IS NOT NULL OR authority_text IS NOT NULL THEN RETURN false;
+ END IF;
  SELECT * INTO item FROM organizations.verification_cases WHERE id=case_key FOR UPDATE;
  IF NOT FOUND OR actor=item.owner_account_id OR EXISTS(
    SELECT 1 FROM organizations.representatives r WHERE r.company_id=item.company_id AND r.recipient_account_id=actor
  ) THEN RETURN false; END IF;
  SELECT * INTO company FROM organizations.companies WHERE id=item.company_id AND owner_account_id=item.owner_account_id FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
- IF decision='approve' AND item.state='pending' AND company.verification='unverified' AND company.name=item.legal_name THEN
+ IF decision='approve' AND item.state='pending' AND company.verification='unverified' AND company.name=item.legal_name
+  AND upper(regexp_replace(item.registry_reference,'[[:space:][:punct:]]','','g'))<>'' THEN
   UPDATE organizations.companies SET verification='verified' WHERE id=company.id;
   next_state:='approved';
  ELSIF decision='reject' AND item.state='pending' THEN
@@ -118,13 +132,15 @@ BEGIN
  ELSE RETURN false; END IF;
 
  UPDATE organizations.verification_cases SET state=next_state,decided_at=statement_timestamp() WHERE id=item.id;
- INSERT INTO organizations.verification_events(case_id,owner_account_id,reviewer_account_id,action,reason)
- VALUES(item.id,item.owner_account_id,actor,decision,btrim(reason_text));
+ INSERT INTO organizations.verification_events(case_id,owner_account_id,reviewer_account_id,action,reason,authority_method,authority_reference)
+ VALUES(item.id,item.owner_account_id,actor,decision,btrim(reason_text),method,btrim(authority_text));
  RETURN true;
+EXCEPTION WHEN unique_violation THEN
+ RETURN false;
 END;
 $$;
-REVOKE ALL ON FUNCTION organizations.decide_verification(uuid,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION organizations.decide_verification(uuid,text,text) TO evolve_runtime;
+REVOKE ALL ON FUNCTION organizations.decide_verification(uuid,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION organizations.decide_verification(uuid,text,text,text,text) TO evolve_runtime;
 GRANT SELECT ON organizations.verification_cases TO evolve_runtime;
 GRANT INSERT(id,company_id,owner_account_id,jurisdiction,registry_reference,registry_url) ON organizations.verification_cases TO evolve_runtime;
 GRANT SELECT(id,case_id,action,reason,occurred_at) ON organizations.verification_events TO evolve_runtime;

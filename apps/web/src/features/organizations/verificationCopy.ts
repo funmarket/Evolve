@@ -13,3 +13,17 @@ const words:Record<Locale,readonly string[]>={
  de:['Unternehmensprüfung','Prüfung beantragen','Ländercode (zwei Buchstaben)','Amtliche Registernummer','URL des amtlichen öffentlichen Registers','Unabhängige Prüfung','Begründung der Entscheidung','Geprüfte Identität bestätigen','Antrag ablehnen','Bestätigung widerrufen','Privat · Im Register geprüft','Prüfe den unabhängigen amtlichen Eintrag. Ein eingereichter Link ist kein Nachweis.'],
 };
 export const verificationCopy=(locale:Locale)=>Object.fromEntries(keys.map((key,i)=>[key,words[locale][i]])) as Record<(typeof keys)[number],string>;
+
+const proof:Record<Locale,readonly [string,string,string,string]>={
+ en:['Confirmation of representation','Independently confirmed company contact','Independently verified official domain','Independent authority reference (no passwords or personal documents)'],
+ fr:['Confirmation du mandat','Contact de l’entreprise confirmé indépendamment','Domaine officiel vérifié indépendamment','Référence indépendante du mandat (sans mot de passe ni document personnel)'],
+ ar:['تأكيد صلاحية التمثيل','جهة اتصال بالشركة مؤكدة بشكل مستقل','نطاق رسمي تم التحقق منه بشكل مستقل','مرجع مستقل للتفويض (دون كلمات مرور أو وثائق شخصية)'],
+ fa:['تأیید اختیار نمایندگی','تماس سازمانی با تأیید مستقل','دامنه رسمی با تأیید مستقل','مرجع مستقل اختیار (بدون گذرواژه یا مدارک شخصی)'],
+ ja:['代表権の確認','独立に確認した会社窓口','独立に確認した公式ドメイン','独立した権限の参照情報（パスワードや個人書類は不要）'],
+ es:['Confirmación de representación','Contacto de la empresa confirmado independientemente','Dominio oficial verificado independientemente','Referencia independiente de autorización (sin contraseñas ni documentos personales)'],
+ ru:['Подтверждение полномочий','Независимо подтверждённый контакт компании','Независимо проверенный официальный домен','Независимый источник полномочий (без паролей и личных документов)'],
+ pt:['Confirmação de representação','Contato da empresa confirmado de forma independente','Domínio oficial verificado de forma independente','Referência independente da autorização (sem senhas ou documentos pessoais)'],
+ 'zh-Hans':['确认代表权限','独立确认的公司联系人','独立核验的官方域名','独立授权参考（不含密码或个人文件）'],
+ de:['Vertretungsbefugnis bestätigen','Unabhängig bestätigter Firmenkontakt','Unabhängig verifizierte offizielle Domain','Unabhängiger Nachweis der Befugnis (keine Passwörter oder persönlichen Dokumente)'],
+};
+export const representationCopy=(locale:Locale)=>proof[locale];

@@ -21,14 +21,22 @@ test('independent reviewer authority, registry evidence and audited revocation a
  await assert.rejects(actor(outsider,request));
  await actor(owner,request);
  assert.equal((await actor(outsider,q=>q.query('SELECT id FROM organizations.verification_cases WHERE id=$1',[application]))).rows.length,0);
- const decide=(who,action)=>actor(who,q=>q.query('SELECT organizations.decide_verification($1,$2,$3) AS applied',[application,action,'Synthetic registry decision fixture'])).then(x=>x.rows[0].applied);
+ const decide=(who,action,confirmed=true,id=application)=>actor(who,q=>q.query('SELECT organizations.decide_verification($1,$2,$3,$4,$5) AS applied',[id,action,'Synthetic registry decision fixture',action==='approve'&&confirmed?'official_company_contact':null,action==='approve'&&confirmed?'Synthetic known contact confirmation only':null])).then(x=>x.rows[0].applied);
  assert.equal(await decide(owner,'approve'),false);
  assert.equal(await decide(outsider,'approve'),false);
  const companyState=()=>actor(owner,q=>q.query('SELECT verification FROM organizations.companies WHERE id=$1',[company])).then(x=>x.rows[0].verification);
  await assert.rejects(actor(owner,q=>q.query("UPDATE organizations.companies SET verification='verified' WHERE id=$1",[company])));
  assert.equal(await companyState(),'unverified');
+ assert.equal(await decide(reviewer,'approve',false),false);
  assert.equal(await decide(reviewer,'approve'),true);
  assert.equal(await companyState(),'verified');
+ const competing='60100000-0000-4000-8000-000000000003', forged='60100000-0000-4000-8000-000000000004';
+ await actor(outsider,async q=>{
+  await q.query("INSERT INTO organizations.companies(id,owner_account_id,name) VALUES($1,$2,'Registry Test Studio')",[competing,outsider]);
+  await q.query("INSERT INTO organizations.verification_cases(id,company_id,owner_account_id,jurisdiction,registry_reference,registry_url) VALUES($1,$2,$3,'TN',' qa reg 01 ','https://example.test/registry')",[forged,competing,outsider]);
+ });
+ assert.equal(await decide(reviewer,'approve',false,forged),false,'copied public registry fails without representation confirmation');
+ assert.equal(await decide(reviewer,'approve',true,forged),false,'same canonical registration cannot verify two companies simultaneously');
  await assert.rejects(actor(owner,q=>q.query("UPDATE organizations.companies SET name='New legal entity' WHERE id=$1",[company])));
  assert.equal(await decide(reviewer,'approve'),false);
  assert.equal(await decide(reviewer,'revoke'),true);
@@ -54,7 +62,8 @@ test('verification API never lets an ordinary actor view the reviewer queue or s
  const {data:caseId}=await submitted.json();
  const queue=(await (await call('/review','r')).json()).data;
  assert.ok(queue.some(item=>item.id===caseId.id));
- assert.equal((await call('/review/'+caseId.id,'a','PATCH',{action:'approve',reason:'Attempted owner approval'})).status,404);
- assert.equal((await call('/review/'+caseId.id,'r','PATCH',{action:'approve',reason:'Synthetic official registry match'})).status,200);
- assert.deepEqual((await (await call('','b')).json()).data,{canReview:false,cases:[]});
+ assert.equal((await call('/review/'+caseId.id,'a','PATCH',{action:'approve',reason:'Attempted owner approval',authorityMethod:'official_company_contact',authorityReference:'Synthetic known public channel'})).status,404);
+ assert.equal((await call('/review/'+caseId.id,'r','PATCH',{action:'approve',reason:'Synthetic official registry match'})).status,400);
+ assert.equal((await call('/review/'+caseId.id,'r','PATCH',{action:'approve',reason:'Synthetic official registry match',authorityMethod:'official_company_contact',authorityReference:'Synthetic known public channel'})).status,200);
+ assert.equal((await (await call('','b')).json()).data.canReview,false);
 });

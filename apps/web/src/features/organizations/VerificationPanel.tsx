@@ -3,7 +3,7 @@ import type {Locale} from '../../localization/locales.ts';
 import {privateApi} from '../../auth/privateApi.ts';
 import {draftCopy} from '../drafts/draftCopy.ts';
 import {organizationCopy} from './copy.ts';
-import {verificationCopy} from './verificationCopy.ts';
+import {representationCopy,verificationCopy} from './verificationCopy.ts';
 
 const base='/api/v1/organizations/verification';
 type Kind='approve'|'reject'|'revoke';
@@ -13,9 +13,11 @@ type Company={id:string;name:string;role:'owner'|'representative';verification:'
 export const verificationAvailable=import.meta.env.VITE_EVOLVE_ORGANIZATION_VERIFICATION_ENABLED==='true';
 export function VerificationPanel({user,locale,companies,refresh}:{user:string;locale:Locale;companies:Company[];refresh:(signal:AbortSignal)=>Promise<unknown>}){
  const v=verificationCopy(locale),c=organizationCopy(locale),common=draftCopy(locale);
+ const [methodLabel,contactLabel,domainLabel,referenceLabel]=representationCopy(locale);
  const [model,setModel]=useState<Overview|null>(null),[queue,setQueue]=useState<Case[]>([]);
  const [company,setCompany]=useState(''),[jurisdiction,setJurisdiction]=useState(''),[registryReference,setRegistryReference]=useState(''),[registryUrl,setRegistryUrl]=useState('');
  const [decision,setDecision]=useState<{id:string;action:Kind}|null>(null),[reason,setReason]=useState('');
+ const [authorityMethod,setAuthorityMethod]=useState(''),[authorityReference,setAuthorityReference]=useState('');
  const [busy,setBusy]=useState(false),[error,setError]=useState(false);
  const pending=useRef<AbortController|null>(null);
  async function fetchCases(signal:AbortSignal,account=user){
@@ -61,14 +63,19 @@ export function VerificationPanel({user,locale,companies,refresh}:{user:string;l
     <strong><bdi>{x.legalName}</bdi></strong><p><bdi>{x.jurisdiction}</bdi> · <bdi>{x.registryReference}</bdi> · {state[x.state]}</p>
     <p><bdi>{x.registryUrl}</bdi></p>
     {decision?.id===x.id?<form className="draft-form" onSubmit={e=>{
-     e.preventDefault();void run('/review/'+x.id,'PATCH',{action:decision.action,reason},()=>{setDecision(null);setReason('');});
+     e.preventDefault();void run('/review/'+x.id,'PATCH',{action:decision.action,reason,...(decision.action==='approve'?{authorityMethod,authorityReference}:{})},()=>{setDecision(null);setReason('');});
     }}>
      <label>{v.reason}<textarea required minLength={8} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} dir="auto"/></label>
-     <div className="org-actions"><button className="ui-pill" disabled={busy||reason.trim().length<8}>{v[decision.action]}</button>
+     {decision.action==='approve'&&<>
+      <label>{methodLabel}<select required value={authorityMethod} onChange={e=>setAuthorityMethod(e.target.value)}><option value="">{methodLabel}</option>
+       <option value="official_company_contact">{contactLabel}</option><option value="independent_official_domain">{domainLabel}</option></select></label>
+      <label>{referenceLabel}<textarea required minLength={12} maxLength={300} dir="auto" value={authorityReference} onChange={e=>setAuthorityReference(e.target.value)}/></label>
+     </>}
+     <div className="org-actions"><button className="ui-pill" disabled={busy||reason.trim().length<8||(decision.action==='approve'&&(!authorityMethod||authorityReference.trim().length<12))}>{v[decision.action]}</button>
       <button type="button" className="ui-pill" onClick={()=>setDecision(null)} disabled={busy}>{c.cancel}</button></div>
     </form>:<div className="org-actions">
      {options(x).map(action=><button key={action} type="button" className="ui-pill" disabled={busy}
-      onClick={()=>{setReason('');setDecision({id:x.id,action});}}>{v[action]}</button>)}
+      onClick={()=>{setReason('');setAuthorityMethod('');setAuthorityReference('');setDecision({id:x.id,action});}}>{v[action]}</button>)}
     </div>}
    </li>)}</ul>
   </section>}

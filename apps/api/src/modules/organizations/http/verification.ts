@@ -1,5 +1,5 @@
 import type {ResolveVerifiedActor} from '../../identity/verifiedActor.ts';
-import type {RegistryEvidence,VerificationRepository} from '../application/verification.ts';
+import type {RegistryEvidence,RepresentationProof,VerificationRepository} from '../application/verification.ts';
 const base='/api/v1/organizations/verification',uuid=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const heads={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const ok=(data:unknown,status=200)=>Response.json({data},{status,headers:heads});
@@ -49,8 +49,15 @@ export function makeVerificationHandler(repository:VerificationRepository|null,r
    const id=path.startsWith('/review/')?path.slice(8):'';
    if(m==='PATCH'&&uuid.test(id)){
     const raw=await body(req),reason=raw&&short(raw.reason,8,500);
-    if(!raw||!strict(raw,['action','reason'])||!reason||(raw.action!=='approve'&&raw.action!=='reject'&&raw.action!=='revoke'))return err('invalid_input',400);
-    return await repository.decide(a,id.toLowerCase(),raw.action,reason)?ok({applied:true}):err('not_found',404);
+    if(!raw||!reason||(raw.action!=='approve'&&raw.action!=='reject'&&raw.action!=='revoke'))return err('invalid_input',400);
+    let authority:RepresentationProof|null=null;
+    if(raw.action==='approve'){
+     const ref=short(raw.authorityReference,12,300);
+     if(!strict(raw,['action','reason','authorityMethod','authorityReference'])||!ref||
+      (raw.authorityMethod!=='official_company_contact'&&raw.authorityMethod!=='independent_official_domain'))return err('invalid_input',400);
+     authority={method:raw.authorityMethod,reference:ref};
+    }else if(!strict(raw,['action','reason']))return err('invalid_input',400);
+    return await repository.decide(a,id.toLowerCase(),raw.action,reason,authority)?ok({applied:true}):err('not_found',404);
    }
    return err('not_found',404);
   }catch{return err('internal_error',500);}

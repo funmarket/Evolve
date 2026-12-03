@@ -1,8 +1,15 @@
 # Independent organization verification
-Organization owners can submit a country code, registration number and official registry URL for their private company. No confidential documents are uploaded, and the system never fetches applicant-supplied URLs or calls AI. A submission does not verify a company.
- 
-An independent reviewer seat is provisioned only by controlled operations, not the application. That reviewer must compare the exact legal name, country and registration number with a trusted official registry, record why the registry source is authoritative, and only then decide. Applicants and current or past representatives cannot approve their own organization even if they hold a reviewer seat. Approve/reject/revoke transitions are made in a DB transaction with a separate immutable decision log; exposure is private and does not create a public company listing. An approved company's name is protected until an independent reviewer revokes verification. Review endpoints return no case data to ordinary actors.
- 
-Migration 0010 safety: the SQL creates three private Organizations tables (reviewer seats, cases, events), adds functions/indexes/triggers, replaces one company verification check constraint and one company edit policy to permit the new restricted state. It contains no row deletion, table drop, truncation, or broad data grant. The application role cannot directly update the verified field, assign reviewer seats, or write decision logs. Existing private Organizations, Forge, Passport, media and ORIGIN records remain in place.
- 
-Staging acceptance uses explicitly disposable synthetic entities and independently enrolled synthetic reviewer accounts, never a real company badge. A real verified company requires a real official-registry review and an authorized independent reviewer. Do not claim any actual business has passed until evidence and reviewer approval are available.
+
+An owner can submit a public registry record: jurisdiction, official legal name, registration number and an HTTPS reference. A submission never verifies the company and does not publish its profile, projects or evidence. No confidential documents are uploaded, applicant-provided links are not fetched by EVOLVE, and no AI makes or assists these decisions in this slice.
+
+## Dual, independent review
+A separately enrolled reviewer must validate **both**:
+1. The registered entity: independently find the trusted official registry and match the legal name, jurisdiction and registry identifier. Record that check in the decision reason.
+2. The applicant's authority to represent that entity: corroborate with an independently identified official company contact or an independently matched company domain and confirmed authorized access/control. A submitted URL, public registration number, or shared name alone never qualifies. Record the method and a short internal reference, with no passwords, personal documents, or membership list. Keep actual correspondence/evidence in existing approved administrative storage, not in the badge or Discovery.
+
+A reviewer cannot approve a company they own or represent, even if they hold a reviewer seat. The reviewer seat is provisioned only by controlled operations, not the Organizations UI. Admission decisions are applied transactionally and audited. A canonical jurisdiction-plus-registration identifier cannot be approved for two internal organizations simultaneously, even with different case and separators. Approved names are protected until an independent reviewer revokes the decision. This workflow does not grant permission for EVOLVE to contact any third party on its own.
+
+## Migration and staging boundary
+Migration 0010 replaces one known company check constraint and one owner-update policy, and adds three tables, bounded privileges, triggers, functions and indexes. It contains no table/column drop, row deletion, or data truncation. Existing profiles and business data remain. The app role cannot set verification directly, grant reviewer seats, or write audit events. Earlier registry-only candidate 50b8517 and its migration prompt were superseded before applying to staging.
+
+Hosted verification may use only disposable synthetic records and a temporary independent reviewer, with no external registry contact or actual company certification. Real companies still require the approved reviewer and genuine official evidence before participation in creator disclosures.
