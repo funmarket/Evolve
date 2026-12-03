@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LockKeyhole, Plus } from 'lucide-react';
 import type { Locale } from '../../localization/locales.ts';
 import { draftApi, DraftApiError, type Draft } from './draftApi.ts';
+import {OriginInbox} from '../origin/OriginInbox.tsx';
 import {forgeCopy} from './forgeCopy.ts';
 import { draftCopy } from './draftCopy.ts';
 import { supabase } from '../../auth/supabase.ts';
@@ -55,6 +56,7 @@ export function DraftList({ locale,userId }:{ locale:Locale; userId:string }) {
         <time dateTime={draft.updatedAt}>{new Date(draft.updatedAt).toLocaleDateString(locale)}</time>
       </Link></li>,
     )}</ul>}
+    {error!=='expired'&&<OriginInbox user={userId} locale={locale}/>}
     {cursor && error!=='expired' && <button type="button" className="ui-pill" disabled={loading} onClick={()=>{void loadMore();}}>{c.more}</button>}
   </section>;
 }

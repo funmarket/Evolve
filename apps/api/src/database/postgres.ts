@@ -52,6 +52,10 @@ export function openDatabase(connectionString: string) {
         await tx.query('SELECT revision FROM forge.project_versions LIMIT 0');
       });
     },
+    verifyOriginRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT certificate_id FROM origin_lock.receipts LIMIT 0');
+      await tx.query('SELECT id FROM origin_lock.shares LIMIT 0');
+    }),
     close: () => pool.end(),
   };
 }

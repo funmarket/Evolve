@@ -1,3 +1,9 @@
+import {createPrivateKey,createPublicKey,type KeyObject} from 'node:crypto';
+import {makeOriginService} from '../modules/lock/application/originRegistration.ts';
+import {evidenceDigest,makeOriginSigner} from '../modules/lock/domain/originCertificate.ts';
+import {makePgOriginRepository} from '../modules/lock/infrastructure/pgOrigin.ts';
+import {makePgOriginShares} from '../modules/lock/infrastructure/pgOriginShares.ts';
+import {makeOriginHandler} from '../modules/lock/http/origin.ts';
 import { openDatabase } from '../database/postgres.ts';
 import { makeDraftService } from '../modules/forge/application/privateDrafts.ts';
 import { makeDraftHandler } from '../modules/forge/http/drafts.ts';
@@ -24,7 +30,21 @@ async function start() {
     await database.verifyRuntimeRole();
     const resolveActor = makeIdentityResolver(verifier, makePgIdentityRepository(database.db));
     const draftService = makeDraftService(makePgDraftRepository(database.db));
-    const server = makeHttpServer(origin.origin, makeDraftHandler(draftService, resolveActor));
+    const signingKey=process.env.EVOLVE_ORIGIN_KEY_PKCS8_B64?.trim();
+    if(signingKey) await database.verifyOriginRuntime();
+    const signer=signingKey?makeOriginSigner(createPrivateKey({key:Buffer.from(signingKey,'base64'),type:'pkcs8',format:'der'})):null;
+    const publicKeys=new Map<string,KeyObject>();
+    if(signer) publicKeys.set(signer.keyId,signer.publicKey);
+    for(const old of (process.env.EVOLVE_ORIGIN_PREVIOUS_PUBLIC_KEYS_B64??'').split(',').map(p=>p.trim()).filter(Boolean)){
+      const der=Buffer.from(old,'base64'), key=createPublicKey({key:der,type:'spki',format:'der'});
+      if(key.asymmetricKeyType!=='ed25519')throw new Error('Invalid previous ORIGIN key');
+      publicKeys.set(evidenceDigest(key.export({type:'spki',format:'der'})),key);
+    }
+    const originService=signer?makeOriginService(makePgOriginRepository(database.db),draftService.get,signer):null;
+    const draftHandler=makeDraftHandler(draftService,resolveActor);
+    const originHandler=makeOriginHandler(originService,resolveActor,signer?makePgOriginShares(database.db):undefined,publicKeys);
+    const server = makeHttpServer(origin.origin, request=>new URL(request.url).pathname.startsWith('/api/v1/origin/')
+      ? originHandler(request):draftHandler(request));
     server.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log('EVOLVE private API listening on port '+port));
     server.once('error', () => {
       console.error('EVOLVE could not start its HTTP server');
