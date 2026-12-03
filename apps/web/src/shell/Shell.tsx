@@ -7,6 +7,7 @@ import {direction} from '../preferences/model.ts';
 import {messages,type Label} from '../localization/messages.ts';
 import {Overlay} from './Overlay.tsx';
 import {Home} from '../pages/Home.tsx';
+import {LinkPage} from '../features/link/LinkPage.tsx';
 import {PulsePostRoute} from '../features/pulse/Pulse.tsx';
 import {CastPage} from '../features/cast/CastPage.tsx';
 import {socialCopy} from '../localization/socialCopy.ts';
@@ -55,7 +56,8 @@ export function Shell() {
    <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)} companiesAvailable={organizationsAvailable&&Boolean(supabase)} session={webSession}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)} companiesAvailable={organizationsAvailable&&Boolean(supabase)} session={webSession}/>}/>
    <Route path="/posts/:id" element={<PulsePostRoute locale={preferences.locale} session={webSession}/>}/>
    <Route path="/cast" element={<CastPage locale={preferences.locale}/>}/>
-   <Route path="/explore" element={permissionedDiscoveryAvailable?<DiscoveryPage session={webSession} locale={preferences.locale}/>:empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
+   <Route path="/explore" element={permissionedDiscoveryAvailable?<DiscoveryPage session={webSession} locale={preferences.locale}/>:empty('explore','subtitle')}/><Route path="/messages" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
+   <Route path="/messages/:id" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
    {organizationsAvailable&&<Route path="/organizations" element={<OrganizationsPage session={webSession} locale={preferences.locale}/>}/>}
    <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>

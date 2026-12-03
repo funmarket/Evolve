@@ -1,0 +1,17 @@
+.link-panel{display:grid;gap:.65rem;min-inline-size:0}
+.link-panel>button,.link-panel>form>button{justify-self:start}
+.link-panel label{font-weight:650}
+.link-panel input,.link-panel textarea{inline-size:100%;min-inline-size:0;min-block-size:44px;padding:.6rem .72rem;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:.68rem;font:inherit}
+.link-panel textarea{resize:vertical}
+.link-panel :is(input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.link-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.link-reference{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--fg)}
+.link-list{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+.link-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-block-size:44px;border:1px solid var(--card-edge);border-radius:var(--glyph-radius);padding:.65rem .8rem}
+.link-row:hover{background:var(--raised)}
+.link-row small,.link-messages small{display:block;color:var(--muted)}
+.link-row svg{color:var(--icon-rose)}
+.link-messages li{max-inline-size:85%;justify-self:start;min-inline-size:0;overflow-wrap:anywhere;padding:.6rem .75rem;background:var(--raised);border-radius:var(--glyph-radius)}
+.link-messages li[data-mine=true]{justify-self:end;background:color-mix(in srgb,var(--raised) 90%,var(--icon-rose))}
+.link-messages p{margin:.15rem 0;color:var(--fg);white-space:pre-wrap}
+.link-page .ui-pill--primary svg{color:inherit}
