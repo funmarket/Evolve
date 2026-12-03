@@ -24,3 +24,6 @@ The bottom bar has Home, Explore, Create, Gigs and Messages. Gigs opens the GigS
 The bottom bar hides on downward scrolling and returns on upward scroll, at the top, or for keyboard focus. Scrollbar indicators are hidden on phones without disabling scrolling. Languages under Settings: English, French, Arabic, Japanese, Spanish, Russian, Portuguese, Mandarin (Simplified Chinese), German and Persian (Farsi). This is interface localization; it does not translate user content.
 
 Action icon tones stay distinct across themes; new options **Pillars Dark** and **Carbon Dark** change the shell surfaces without recoloring every icon.
+
+## Private-draft API foundation
+The private-draft server types, repository, SQL migration and isolated database tests are documented in [docs/private-drafts.md](docs/private-drafts.md). This does not enable production sign-in or connect the web shell to live draft records.
