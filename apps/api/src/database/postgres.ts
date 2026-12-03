@@ -62,6 +62,14 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
       await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
+    verifyWorldsRuntime: () => db.transaction(async tx => {
+      const {rows}=await tx.query<{allowed:boolean}>(`SELECT
+        has_function_privilege(current_user,'worlds.read(text,uuid,timestamptz,uuid)','EXECUTE')
+        AND has_function_privilege(current_user,'worlds.decide_membership(uuid,uuid,text)','EXECUTE')
+        AND NOT has_table_privilege(current_user,'worlds.communities','SELECT')
+        AND NOT has_table_privilege(current_user,'worlds.memberships','SELECT') AS allowed`);
+      if(!rows[0]?.allowed)throw new Error('Expected the restricted Worlds runtime role');
+    }),
     verifyNotificationsRuntime: () => db.transaction(async tx => {
       const {rows}=await tx.query<{allowed:boolean}>(`SELECT
         has_function_privilege(current_user,'notifications.read(text,timestamptz,uuid)','EXECUTE')

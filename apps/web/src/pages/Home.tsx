@@ -5,6 +5,7 @@ import type {WebSession} from '../auth/useWebSession.ts';
 import type {Label} from '../localization/messages.ts';
 import type {Locale} from '../localization/locales.ts';
 import {socialCopy} from '../localization/socialCopy.ts';
+import {worldsEnabled} from '../features/worlds/api.ts';
 import {Pulse} from '../features/pulse/Pulse.tsx';
 import {homeJourneyCopy} from './homeJourneyCopy.ts';
 import './daily.css';
@@ -25,7 +26,7 @@ export function Home({t,locale,draftsAvailable,companiesAvailable,session}:Props
    <p id="private-creation-note" className="daily-note">{draftsAvailable?journey.privateNote:journey.unavailable}</p>
   </header>
   <div className="daily-shortcuts">
-   <div data-tone="violet"><UsersRound size={20} aria-hidden/><strong>{c.worlds}</strong><small>{c.notLive}</small></div>
+   {worldsEnabled?<Link to="/worlds" data-tone="violet"><UsersRound size={20} aria-hidden/><strong>{c.worlds}</strong></Link>:<div data-tone="violet"><UsersRound size={20} aria-hidden/><strong>{c.worlds}</strong><small>{c.notLive}</small></div>}
    {companiesAvailable?<Link data-tone="blue" to={session.state==='signedIn'?'/organizations':'/signin'} state={session.state==='signedIn'?undefined:{next:'/organizations'}}><Building2 size={20} aria-hidden/><strong>{c.companies}</strong></Link>
     :<div data-tone="blue"><Building2 size={20} aria-hidden/><strong>{c.companies}</strong><small>{c.notLive}</small></div>}
    <div data-tone="mint"><Rocket size={20} aria-hidden/><strong>{c.launches}</strong><small>{c.notLive}</small></div>
