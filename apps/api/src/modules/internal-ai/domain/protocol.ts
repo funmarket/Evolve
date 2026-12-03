@@ -22,11 +22,11 @@ const categories=['work','learning','community','funding','design','engineering'
 const flags=['possible_spam','possible_scam','suspicious_link_request'] as const;
 export type Category=(typeof categories)[number];
 export type Flag=(typeof flags)[number];
-export type JobOptions={task:'translate';sourceLanguage:Language;targetLanguage:Language}|{task:'language'|'embed'|'categorize'};
+export type JobOptions={task:'language'|'embed'|'categorize'};
+export const allowedTask=(value:unknown):value is JobOptions['task']=>oneOf(['language','embed','categorize'] as const,value);
 export type WorkerJob=JobOptions&{source:EligibleSource};
 type WorkerInference =
   | {task:'language';language:Language|'und'}
-  | {task:'translate';translated:string}
   | {task:'embed';vector:number[]}
   | {task:'categorize';category:Category;signals:Flag[]};
 export type WorkerResult = WorkerInference & {model:string};
@@ -62,13 +62,7 @@ export function parseWorkerJob(value:unknown):WorkerJob|null {
     typeof s.text!=='string'||!s.text.trim()||s.text.includes('\u0000'))return null;
 
   const source=s as EligibleSource;
-  if(value.task==='translate'){
-    if(!only(value,['source','task','sourceLanguage','targetLanguage']) ||
-       !allowedLanguage(value.sourceLanguage)||!allowedLanguage(value.targetLanguage) ||
-       value.sourceLanguage===value.targetLanguage||utf8(s.text)>1200)return null;
-    return {task:'translate',source,sourceLanguage:value.sourceLanguage,targetLanguage:value.targetLanguage};
-  }
-  if(!only(value,['source','task'])||!oneOf(['language','embed','categorize'] as const,value.task)||
+  if(!only(value,['source','task'])||!allowedTask(value.task)||
     utf8(s.text)>(value.task==='embed'?4096:1800))return null;
   return {task:value.task,source};
 }
@@ -82,10 +76,6 @@ export function parseWorkerResult(value:unknown,expected:WorkerJob['task']):Work
     case 'language':
       return only(r,['task','model','language'])&&(r.language==='und'||allowedLanguage(r.language))?
         {task:expected,model,language:r.language}:null;
-    case 'translate':
-      return only(r,['task','model','translated'])&&typeof r.translated==='string'&&!!r.translated.trim()&&
-        !r.translated.includes('\u0000')&&utf8(r.translated)<=4800?
-        {task:expected,model,translated:r.translated}:null;
     case 'embed':
       return only(r,['task','model','vector'])&&Array.isArray(r.vector)&&r.vector.length===1024&&
         r.vector.every(x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=100)?

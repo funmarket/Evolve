@@ -7,13 +7,13 @@ This is not a chatbot and it does not introduce a user-facing AI route. The back
 - Domains pass a server-side record locator, not raw user text. A trusted resolver must re-check the authenticated actor, current record version, field-level AI consent, visibility and sensitivity before returning a permitted field. A signed-in account alone is not authorization to process a field.
 - Closed, archived, draft, locked or classified project content and ORIGIN evidence are excluded. Published projects must allow the specific public description. Posts/opportunities require publish state and explicit `non_confidential` classification and AI consent. Messages are denied unless a domain explicitly resolves the exact sent field as non-confidential and separately authorized by the applicable participants; do not treat ordinary conversation access as consent.
 - The Worker applies the same structural allowlist even if the backend is misconfigured. Model IDs and prompt templates are fixed. There is no arbitrary-prompt API, no model tools, no streaming, no browser credential, no allowed CORS origin.
-- Translation returns the source field’s **exact original** and a separate translation to the domain, tagged with source record revision and locale. A later UI must reauthorize current viewing, associate the right revision, and make “Show original” available without overwriting source. No UI currently calls this flow.
+- AI translation is not a supported operation. The backend rejects it before resolving source records, and the Worker rejects it before consuming inference budget. The application's existing interface locales and RTL behavior are independent of this service.
 - Embed only the eligible field with BGE-M3; outputs are 1024-dimensional, returned without app-side normalization. Field revocation or a source revision change must invalidate any future stored projection/embedding. No vector database or downstream posting/matching worker is introduced by this foundation.
 - Classification returns only an allowed category and weak candidate spam/scam or suspicious-link flags; malformed provider data fails closed. Quality and bias still need human/market testing.
 
 ## Cloudflare setup
 
-The existing production `evolve` Worker (account ending `ec0`) is the service. `env.AI` invokes [M2M100](https://developers.cloudflare.com/workers-ai/models/m2m100-1.2b/) for translation, [BGE-M3](https://developers.cloudflare.com/workers-ai/models/bge-m3/) for embeddings and [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) for language/category/signal JSON. These model listings mark zero data retention; the app still must enforce confidentiality independently. There is no AI Gateway in this slice.
+The existing production `evolve` Worker (account ending `ec0`) is the service. `env.AI` invokes [BGE-M3](https://developers.cloudflare.com/workers-ai/models/bge-m3/) for embeddings and [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/) for language/category/signal JSON. These model listings mark zero data retention; the app still must enforce confidentiality independently. There is no AI Gateway in this slice.
 
 The Worker validates a dedicated bearer secret with fixed-length digest comparison before parsing JSON or consuming inference budget, and rejects browser-origin requests. It limits body and input size, requests one fixed model call, uses an 11-second response deadline and applies a [Cloudflare rate limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) of 20 requests/minute per location. This is not a globally exact spend cap; a timed-out upstream call might still complete/bill. Requests are not retried. Sanitized events only record task, outcome and duration (no source identifier, text, result, token, provider error or IP). Avoid enabling request-body collection or AI Gateway content logging later.
 
@@ -27,7 +27,9 @@ npx tsc -p apps/api/tsconfig.json --noEmit
 npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --lib ES2022,DOM apps/internal-ai/src/worker.ts
 ```
 
-## Verified rollout (2026-12-03)
+## Initial verified rollout (2026-12-03)
+
+Historical evidence below describes the original rollout; it does not imply translation remains enabled in the current source.
 
 - Existing Cloudflare account `bd134340ad296ed6e799cfde0a6daec0`, Worker `evolve`, production deployment `8b94d9d7-7a79-4750-93d3-62493752c60c` serves version `8656f4d0-649d-45c6-8d08-7a53a7a4c143` at 100%. Bundle SHA-256 `fc3aef7973b3d3189212f1f0fdaf0e36a896939ebf25f207b97acce143b11a17`. Live binding readback: `AI` (Workers AI), `AI_LIMIT` (Rate Limiting), dedicated encrypted `EVOLVE_INTERNAL_AI_TOKEN`. Dashboard SMTP, DNS, custom domains, and the Git build trigger were not changed.
 - Confirmed no account zones or Evolve custom-domain routes before enabling this Worker's existing tenant hostname only. Preview URLs remain disabled; this endpoint requires service authentication and never offers a user-facing AI UI. Observability readback confirms application logs on, invocations and traces off, query string redaction on.

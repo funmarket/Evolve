@@ -5,7 +5,7 @@ type Env={
   AI_LIMIT?:{limit(input:{key:string}):Promise<{success:boolean}>};
   EVOLVE_INTERNAL_AI_TOKEN?:string;
 };
-const models={translate:'@cf/meta/m2m100-1.2b',embed:'@cf/baai/bge-m3',language:'@cf/google/gemma-4-26b-a4b-it',categorize:'@cf/google/gemma-4-26b-a4b-it'} as const;
+const models={embed:'@cf/baai/bge-m3',language:'@cf/google/gemma-4-26b-a4b-it',categorize:'@cf/google/gemma-4-26b-a4b-it'} as const;
 const maxBody=14000;
 const tokenPattern=/^[A-Za-z0-9_-]{43,128}$/;
 const enc=new TextEncoder();
@@ -60,10 +60,6 @@ function llmObject(outer: unknown):Record<string,unknown>|null{
 
 async function run(ai:NonNullable<Env['AI']>,job:WorkerJob){
   const task=job.task,model=models[task],text=job.source.text;
-  if(job.task==='translate'){
-    const translated=await ai.run(model,{text,source_lang:job.sourceLanguage,target_lang:job.targetLanguage});
-    return parseWorkerResult({advisory:true,result:{task,model,translated:object(translated)?translated.translated_text:undefined}},task);
-  }
   if(task==='embed'){
     const out=await ai.run(model,{text:[text]});
     const vector=object(out)&&Array.isArray(out.data)&&out.data.length===1?out.data[0]:undefined;
