@@ -2,8 +2,8 @@
 .org-hero{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
 .org-hero h1,.org-panel h2,.org-panel h3{margin:0}
 .org-hero p,.org-meta{margin:.35rem 0}
-.org-icon{display:grid;place-items:center;border:1px solid var(--border);border-radius:1rem;inline-size:3.25rem;block-size:3.25rem;color:#26c9ac;background:color-mix(in srgb,#26c9ac 12%,transparent)}
-.org-panel{padding:1rem;border:1px solid var(--border);border-radius:1rem;min-inline-size:0;overflow-wrap:anywhere}
+.org-icon{display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--glyph-radius);inline-size:3.25rem;block-size:3.25rem;color:var(--icon-blue);background:color-mix(in srgb,var(--icon-blue) 12%,var(--surface))}
+.org-panel{padding:1rem;border:1px solid var(--border);border-radius:var(--card-radius);min-inline-size:0;overflow-wrap:anywhere}
 .org-list{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
 .org-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-block-start:.6rem}
 .org-actions .ui-pill{min-block-size:44px}

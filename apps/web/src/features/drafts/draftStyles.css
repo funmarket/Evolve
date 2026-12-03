@@ -1,15 +1,14 @@
 .draft-screen{max-width:700px}
 .draft-screen .destination-heading > .ui-pill{margin-block-start:.65rem}
-.draft-form{display:grid;gap:.6rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.draft-form{display:grid;gap:.6rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius)}
 .draft-form label{font-weight:700}
 .draft-form input,.draft-form textarea{min-width:0;inline-size:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.65rem .75rem;margin-block-end:.6rem}
 .draft-form textarea{resize:vertical}
 .draft-form :is(input,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .draft-form .ui-pill{justify-self:start}
-.draft-form button:disabled{opacity:.65;cursor:default}
 .draft-private{display:flex;align-items:center;gap:.5rem}
 .draft-back{display:inline-flex;min-height:44px;align-items:center;color:var(--accent)}
 .draft-items{display:grid;gap:.5rem;list-style:none;padding:0}
-.draft-items a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem;min-height:50px;padding:.65rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}
+.draft-items a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem;min-height:50px;padding:.65rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);overflow-wrap:anywhere}
 .draft-items time{color:var(--muted);font-size:.8rem}
 .sheet a.ui-pill{margin-block-start:.7rem}

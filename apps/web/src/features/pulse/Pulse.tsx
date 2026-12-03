@@ -59,7 +59,7 @@ function SignedPulse({user,id,locale}:{user:string;id?:string;locale:Locale}){
   }}>
    <label htmlFor="pulse-body">{c.compose}</label>
    <textarea id="pulse-body" dir="auto" rows={2} value={body} maxLength={2000} onChange={e=>setBody(e.target.value)} readOnly={busy} required/>
-   <div className="pulse-row"><small>{c.audience}</small><button className="ui-pill" type="submit" data-tone="mint" disabled={busy||!body.trim()}>{c.post}</button></div>
+   <div className="pulse-row"><small>{c.audience}</small><button className="ui-pill ui-pill--primary" type="submit" data-tone="mint" disabled={busy||!body.trim()}>{c.post}</button></div>
   </form>}
   {error&&<div role="alert"><p>{error==='missing'&&id?c.unavailable:common.fail}</p>{!items&&error!=='missing'&&<button type="button" className="ui-pill" onClick={()=>load()}>{c.retry}</button>}</div>}
   {!items&&!error&&<p role="status">{common.loading}</p>}

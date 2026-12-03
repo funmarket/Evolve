@@ -1,3 +1,19 @@
+/* Shared geometry; palette and mode retain their existing color tokens. */
+:root{
+ --control-hit-size:44px;
+ --control-radius:999px;
+ --control-icon-size:18px;
+ --control-outline:1px;
+ --control-motion:160ms;
+ --card-radius:18px;
+ --card-raised-radius:22px;
+ --card-padding:1rem;
+ --card-edge:color-mix(in srgb,var(--border) 78%,transparent);
+ --glyph-radius:13px;
+}
+:root[data-theme=carbon]{--card-radius:22px}
+:root[data-theme=pillars]{--card-radius:18px}
+
 /* Action colors are shared across palettes. Themes choose surfaces and text. */
 [data-tone=mint]{--tone:var(--icon-mint)}
 [data-tone=blue]{--tone:var(--icon-blue)}
@@ -8,15 +24,30 @@
 [data-tone=coral]{--tone:var(--icon-coral)}
 
 .ui-pill{
- display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
- min-height:44px;border:1px solid var(--border);border-radius:999px;
- padding:.52rem .9rem;background:var(--surface);color:var(--fg);
- line-height:1.2;text-align:center;font-weight:680;
+ display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+ min-block-size:var(--control-hit-size);min-inline-size:0;
+ border:var(--control-outline) solid var(--border);border-radius:var(--control-radius);
+ padding:.5rem 1rem;background:var(--surface);color:var(--fg);
+ line-height:1.2;text-align:center;font-size:.9375rem;font-weight:600;
+ overflow-wrap:anywhere;
+ transition:color var(--control-motion) ease,background-color var(--control-motion) ease,border-color var(--control-motion) ease;
 }
-.ui-pill svg,.header-alert svg,.drawer-row svg:first-child{color:var(--tone,var(--accent));stroke-width:1.9}
-.ui-pill:hover,.ui-pill[aria-current=page]{
+.ui-pill svg,.header-alert svg,.drawer-row svg:first-child{color:var(--tone,var(--accent));stroke-width:1.85}
+.ui-pill svg{inline-size:var(--control-icon-size);block-size:var(--control-icon-size)}
+.ui-pill:hover:not(:disabled),.ui-pill[aria-current=page],.ui-pill[aria-pressed=true]{
  background:color-mix(in srgb,var(--surface) 94%,var(--tone,var(--accent)));
- border-color:var(--tone,var(--accent));
+ border-color:color-mix(in srgb,var(--border) 55%,var(--tone,var(--accent)));
+}
+.ui-pill:active:not(:disabled){background:color-mix(in srgb,var(--raised) 88%,var(--tone,var(--accent)))}
+.ui-pill:focus-visible,.daily-switch button:focus-visible,.daily-shortcuts a:focus-visible{
+ outline:2px solid var(--accent);outline-offset:3px;
+}
+.ui-pill:disabled{opacity:.55;cursor:not-allowed}
+.ui-pill--primary:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ui-pill--primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 89%,var(--on-accent))}
+.ui-pill--primary:active:not(:disabled){background:color-mix(in srgb,var(--accent) 77%,var(--on-accent))}
+@media(prefers-reduced-motion:reduce){
+ .ui-pill,.daily-switch button,.daily-shortcuts a{transition:none}
 }
 .hero .hero-action{
  margin:.75rem 0 0;box-shadow:inset 0 1px color-mix(in srgb,var(--fg) 8%,transparent);
@@ -31,7 +62,7 @@
 }
 .nav .create-icon{background:var(--surface);border:1px solid var(--tone);box-shadow:inset 0 0 0 2px var(--raised)}
 .tile-icon{background:color-mix(in srgb,var(--surface) 93%,var(--tone,var(--accent)));color:var(--tone,var(--accent));border:1px solid color-mix(in srgb,var(--border),var(--tone,var(--accent)) 22%)}
-.section-switch .ui-pill{background:var(--surface);padding-inline:.55rem}
+.section-switch .ui-pill{background:var(--surface);padding-inline:.55rem;border-radius:var(--control-radius)}
 .section-switch .ui-pill[aria-current=page]{color:var(--fg);background:var(--raised);border-color:var(--tone)}
 
 :root[data-theme=pillars] .section-card{
@@ -49,5 +80,5 @@
 :root[data-theme=carbon] .hero{background:var(--surface);border-radius:28px}
 :root[data-theme=carbon] .orbit{display:none}
 :root[data-theme=carbon] .section-card,:root[data-theme=carbon] .settings-card,:root[data-theme=carbon] .destination-empty{
- border-radius:22px;
+ border-radius:var(--card-raised-radius);
 }
