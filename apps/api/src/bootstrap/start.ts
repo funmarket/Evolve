@@ -1,3 +1,5 @@
+import {makeVerificationHandler} from '../modules/organizations/http/verification.ts';
+import {makePgVerification} from '../modules/organizations/infrastructure/pgVerification.ts';
 import {makeOrganizationsHandler} from '../modules/organizations/http/organizations.ts';
 import {makePgOrganizations} from '../modules/organizations/infrastructure/pgOrganizations.ts';
 import {makeAvatarHandler} from '../modules/media/http/avatar.ts';
@@ -73,6 +75,9 @@ async function start() {
     const organizationsEnabled=process.env.EVOLVE_ORGANIZATIONS_ENABLED==='true';
     if(organizationsEnabled)await database.verifyOrganizationsRuntime();
     const organizationsHandler=makeOrganizationsHandler(organizationsEnabled?makePgOrganizations(database.db):null,resolveActor);
+    const verificationEnabled=organizationsEnabled&&process.env.EVOLVE_ORGANIZATION_VERIFICATION_ENABLED==='true';
+    if(verificationEnabled)await database.verifyOrganizationVerificationRuntime();
+    const verificationHandler=makeVerificationHandler(verificationEnabled?makePgVerification(database.db):null,resolveActor);
     let sweep:ReturnType<typeof setInterval>|undefined;
     let sweeping:Promise<unknown>|undefined;
     if(media) {
@@ -85,6 +90,7 @@ async function start() {
     const close=async()=>{if(sweep)clearInterval(sweep);await sweeping;await database.close();};
     const server = makeHttpServer(origin.origin, request=>{
       const path=new URL(request.url).pathname;
+      if(path==='/api/v1/organizations/verification'||path.startsWith('/api/v1/organizations/verification/'))return verificationHandler(request);
       if(path==='/api/v1/organizations'||path.startsWith('/api/v1/organizations/'))return organizationsHandler(request);
       if(path==='/api/v1/passport/avatar'||path.startsWith('/api/v1/passport/avatar/'))return avatarHandler(request);
       if(path==='/api/v1/funding-inquiries')return fundingHandler(request);

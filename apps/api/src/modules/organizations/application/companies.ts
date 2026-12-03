@@ -3,7 +3,7 @@ export interface CompanyInput {name:string;summary:string}
 export interface PrivateCompany extends CompanyInput {
  id:string;
  visibility:'private';
- verification:'unverified';
+ verification:'unverified'|'verified';
  role:'owner'|'representative';
 }
 export interface CompanyInvitation{

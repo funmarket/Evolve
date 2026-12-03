@@ -5,10 +5,12 @@ import {privateApi,PrivateApiError} from '../../auth/privateApi.ts';
 import type {WebSession} from '../../auth/useWebSession.ts';
 import type {Locale} from '../../localization/locales.ts';
 import {draftCopy} from '../drafts/draftCopy.ts';
+import {VerificationPanel,verificationAvailable} from './VerificationPanel.tsx';
+import {verificationCopy} from './verificationCopy.ts';
 import {organizationCopy} from './copy.ts';
 import './organizations.css';
 
-type Company={id:string;name:string;summary:string;role:'owner'|'representative'};
+type Company={id:string;name:string;summary:string;verification:'verified'|'unverified';role:'owner'|'representative'};
 type Invitation={id:string;companyId:string;companyName:string;recipient:string;direction:'sent'|'received';state:'pending'|'active'|'declined'|'revoked'};
 type Model={accountReference:string;companies:Company[];invitations:Invitation[]};
 const route='/api/v1/organizations';
@@ -22,7 +24,7 @@ export function OrganizationsPage({session,locale}:{session:WebSession;locale:Lo
  return <SignedOrganizations key={session.session.user.id} user={session.session.user.id} locale={locale}/>;
 }
 function SignedOrganizations({user,locale}:{user:string;locale:Locale}){
- const c=organizationCopy(locale),common=draftCopy(locale);
+ const c=organizationCopy(locale),v=verificationCopy(locale),common=draftCopy(locale);
  const [data,setData]=useState<Model|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [editor,setEditor]=useState<string|null>(null),[invite,setInvite]=useState<string|null>(null),[recipient,setRecipient]=useState('');
  const [name,setName]=useState(''),[summary,setSummary]=useState('');
@@ -59,14 +61,14 @@ function SignedOrganizations({user,locale}:{user:string;locale:Locale}){
    {editor!==null&&<form className="draft-form org-panel" onSubmit={e=>{
     e.preventDefault();const creating=editor==='new';void mutate(creating?'/companies':'/companies/'+editor,creating?'POST':'PATCH',{name,summary},()=>setEditor(null));
    }}>
-    <label>{c.name}<input required maxLength={100} dir="auto" value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label>{c.name}<input required maxLength={100} dir="auto" value={name} readOnly={data.companies.some(x=>x.id===editor&&x.verification==='verified')} onChange={e=>setName(e.target.value)}/></label>
     <label>{c.summary}<textarea maxLength={500} rows={3} dir="auto" value={summary} onChange={e=>setSummary(e.target.value)}/></label>
     <div className="org-actions"><button className="ui-pill" data-tone="teal" disabled={busy||!name.trim()}>{editor==='new'?c.create:c.save}</button>
      <button className="ui-pill" type="button" disabled={busy} onClick={()=>setEditor(null)}>{c.cancel}</button></div>
    </form>}
    {!data.companies.length&&editor===null&&<p className="org-panel">{c.empty}</p>}
    <ul className="org-list">{data.companies.map(company=><li className="org-panel" key={company.id}>
-    <h2><bdi>{company.name}</bdi></h2><p className="org-meta">{c.private} · {c[company.role]}</p>
+    <h2><bdi>{company.name}</bdi></h2><p className="org-meta">{company.verification==='verified'?v.verified:c.private} · {c[company.role]}</p>
     {company.summary&&<p dir="auto">{company.summary}</p>}
     {company.role==='owner'&&<div className="org-actions">
      <button className="ui-pill" type="button" disabled={busy} onClick={()=>open(company)}>{c.edit}</button>
@@ -82,6 +84,7 @@ function SignedOrganizations({user,locale}:{user:string;locale:Locale}){
      </div>
     </form>}
    </li>)}</ul>
+   {verificationAvailable&&<VerificationPanel user={user} locale={locale} companies={data.companies} refresh={async signal=>{const next=await load(signal);if(!signal.aborted)setData(next);}}/>}
    {data.invitations.length>0&&<section><h2>{c.invitations}</h2><ul className="org-list">{data.invitations.map(row=><li className="org-panel" key={row.id}>
     <h3><bdi>{row.companyName}</bdi></h3><p className="org-meta">{c[row.direction]} · {c[row.state]}</p>
     {row.direction==='sent'&&<bdi className="org-reference">{row.recipient}</bdi>}
