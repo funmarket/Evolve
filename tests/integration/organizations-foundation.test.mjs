@@ -58,7 +58,7 @@ test('private HTTP registration and named invitation round trip enforce identity
  assert.equal(proposed.status,201);
  const {data:proposal}=await proposed.json();
  const inbox=(await (await request('','b')).json()).data.invitations;
- assert.ok(inbox.find(x=>x.id===proposal.id));
+ assert.equal(inbox.find(x=>x.id===proposal.id)?.companyName,'New studio');
  assert.equal(JSON.stringify(inbox).includes('Private notes'),false);
  assert.equal((await request('/companies/'+row.id,'b')).status,404);
  assert.equal((await request('/invites/'+proposal.id,'a','PATCH',{action:'accept'})).status,404);

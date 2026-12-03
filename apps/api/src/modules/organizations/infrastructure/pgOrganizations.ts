@@ -4,7 +4,7 @@ import type {CompanyInvitation,Organizations,PrivateCompany} from '../applicatio
 import {decideRepresentativeTransition,type RepresentativeInvitation} from '../domain/organizationPolicy.ts';
 
 const companyProjection="id,name,summary,visibility,verification,CASE WHEN owner_account_id=$1 THEN 'owner' ELSE 'representative' END AS role";
-const invitationProjection="id,company_id AS \"companyId\",recipient_account_id AS recipient,state,CASE WHEN owner_account_id=$1 THEN 'sent' ELSE 'received' END AS direction";
+const invitationProjection="id,company_id AS \"companyId\",company_name AS \"companyName\",recipient_account_id AS recipient,state,CASE WHEN owner_account_id=$1 THEN 'sent' ELSE 'received' END AS direction";
 export function makePgOrganizations(database:TransactionalDatabase):Organizations{
  const run=<R>(actor:string,fn:(q:DatabaseTransaction)=>Promise<R>)=>database.transaction(async q=>{
   await q.query("SELECT set_config('evolve.actor_id',$1,true)",[actor]);

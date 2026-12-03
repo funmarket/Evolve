@@ -1,12 +1,14 @@
 import {useState,useRef,useEffect} from 'react';
 import {NavLink,Link,Route,Routes,useLocation} from 'react-router-dom';
-import {Compass,House,Plus,MessageCircle,UserRound,Settings2,ArrowUpRight,Bell,BriefcaseBusiness} from 'lucide-react';
+import {Compass,House,Plus,MessageCircle,UserRound,Settings2,ArrowUpRight,Bell,BriefcaseBusiness,Building2} from 'lucide-react';
 import { usePreferences } from '../preferences/usePreferences.ts';
 import {direction} from '../preferences/model.ts';
 import {messages,type Label} from '../localization/messages.ts';
 import {Overlay} from './Overlay.tsx';
 import {Home} from '../pages/Home.tsx';
 import {Settings} from '../pages/Settings.tsx';
+import {OrganizationsPage,organizationsAvailable} from '../features/organizations/OrganizationsPage.tsx';
+import {organizationCopy} from '../features/organizations/copy.ts';
 import {PassportPage} from '../features/passport/PassportPage.tsx';
 import {GigsPage} from '../features/gigs/GigsPage.tsx';
 import {NotificationsPage} from '../features/notifications/NotificationsPage.tsx';
@@ -49,6 +51,7 @@ export function Shell() {
    <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/>
    <Route path="/explore" element={empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
+   {organizationsAvailable&&<Route path="/organizations" element={<OrganizationsPage session={webSession} locale={preferences.locale}/>}/>}
    <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>
    <Route path="/signin" element={<DraftSignIn locale={preferences.locale} webSession={webSession}/>}/>
    <Route path="/drafts" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="list"/>}/>
@@ -72,6 +75,7 @@ export function Shell() {
    {supabase && (signedIn
     ? <Link className="drawer-row" data-tone="blue" to="/drafts" onClick={close}><BriefcaseBusiness size={21} aria-hidden/>{authCopy.drafts}<ArrowUpRight size={15} aria-hidden/></Link>
     : <Link className="drawer-row" data-tone="blue" to="/signin" onClick={close}><UserRound size={21} aria-hidden/>{authCopy.signIn}<ArrowUpRight size={15} aria-hidden/></Link>)}
+   {organizationsAvailable&&signedIn&&<Link className="drawer-row" data-tone="teal" to="/organizations" onClick={close}><Building2 size={21} aria-hidden/>{organizationCopy(preferences.locale).title}<ArrowUpRight size={15} aria-hidden/></Link>}
    <Link className="drawer-row" data-tone="violet" to="/settings" onClick={close}><Settings2 size={21} aria-hidden/>{t('settings')}<ArrowUpRight size={15} aria-hidden/></Link>
    {signedIn && <Link className="drawer-row" to="/" onClick={()=>{close();void supabase?.auth.signOut({scope:'local'});}}><ArrowUpRight size={21} aria-hidden/>{authCopy.signOut}</Link>}
  </Overlay>}

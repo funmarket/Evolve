@@ -9,6 +9,7 @@ export interface PrivateCompany extends CompanyInput {
 export interface CompanyInvitation{
  id:string;
  companyId:string;
+ companyName:string;
  recipient:string;
  direction:'received'|'sent';
  state:RepresentativeState;

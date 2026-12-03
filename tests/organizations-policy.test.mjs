@@ -23,3 +23,14 @@ test('Only the named recipient can consent; owners can revoke without impersonat
  assert.equal(decideRepresentativeTransition({...invitation,state:'revoked'},recipient,'accept'),null);
  assert.equal(decideRepresentativeTransition({...invitation,recipient:owner},owner,'accept'),null);
 });
+
+test('Organizations copy is complete across the existing product locales',async()=>{
+ const {organizationCopy}=await import('../apps/web/src/features/organizations/copy.ts');
+ const {locales}=await import('../apps/web/src/localization/locales.ts');
+ const keys=Object.keys(organizationCopy('en'));
+ for(const locale of Object.keys(locales)){
+  const copy=organizationCopy(locale);
+  assert.deepEqual(Object.keys(copy),keys);
+  assert.ok(Object.values(copy).every(x=>typeof x==='string'&&x.trim()),locale);
+ }
+});

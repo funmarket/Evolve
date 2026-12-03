@@ -10,4 +10,8 @@ Source authority: EVOLVE master handoff §6.1 canonical ownership, §3.2 Scout/C
 
 ## Local API foundation
 
-Migration `0009` and the feature-gated Organizations API pass local PGlite and HTTP permission tests. The API only grants representation after named consent, currently includes no company directory or verification workflow, and is off by default. This commit does not apply the hosted migration, enable the API, or add the web workspace; those are still required before calling the Organizations slice complete.
+Migration `0009` and the feature-gated Organizations API pass local PGlite and HTTP permission tests. The API only grants representation after named consent, currently includes no company directory or verification workflow, and is off by default. This commit is historical; the next packet wires the web workspace below.
+
+## Gated workspace
+
+One mobile-first workspace is accessible via the existing profile drawer only when its staging web flag is enabled. All ten existing locales have complete copy; right-to-left applies to page content, never application chrome. An invitation snapshots the company's selected name to support informed consent but does not disclose its private summary or profile; active, accepted representatives can read it but only owners can edit and manage invitations. Local API, SQL, policy and localization checks passed. Hosted Supabase `0009` is not yet applied in this commit; exact staging browser verification remains required before adding downstream discovery.

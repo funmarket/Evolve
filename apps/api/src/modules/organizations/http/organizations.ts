@@ -35,7 +35,7 @@ export function makeOrganizationsHandler(org:Organizations|null,resolve:ResolveV
    if(!org)return err('organizations_unavailable',503);
    if(url.search)return err('invalid_query',400);
    const a=actor.accountId;
-   if(!relative&&m==='GET')return ok(await org.list(a));
+   if(!relative&&m==='GET')return ok({accountReference:a,...await org.list(a)});
    if(id&&pair?.[1]==='companies'&&m==='GET'){
     const row=await org.get(a,id);return row?ok(row):err('not_found',404);
    }

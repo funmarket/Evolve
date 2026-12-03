@@ -20,6 +20,7 @@ CREATE TABLE organizations.representatives(
  company_id uuid NOT NULL,
  owner_account_id uuid NOT NULL,
  recipient_account_id uuid NOT NULL REFERENCES identity.accounts(id) ON DELETE RESTRICT,
+ company_name text NOT NULL CHECK(char_length(company_name) BETWEEN 1 AND 100),
  state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','active','declined','revoked')),
  created_at timestamptz(3) NOT NULL DEFAULT statement_timestamp(),
  changed_at timestamptz(3) NOT NULL DEFAULT statement_timestamp(),
@@ -59,6 +60,20 @@ CREATE POLICY organizations_rep_invite ON organizations.representatives FOR INSE
 CREATE POLICY organizations_rep_transition ON organizations.representatives FOR UPDATE TO evolve_runtime
  USING(NULLIF(current_setting('evolve.actor_id',true),'')::uuid IN (owner_account_id,recipient_account_id))
  WITH CHECK(NULLIF(current_setting('evolve.actor_id',true),'')::uuid IN (owner_account_id,recipient_account_id));
+
+-- An invitation discloses only the exact company label as recorded at dispatch.
+CREATE FUNCTION organizations.set_invited_company_name() RETURNS trigger
+LANGUAGE plpgsql SET search_path='' AS $$
+BEGIN
+ SELECT c.name INTO NEW.company_name FROM organizations.companies c
+  WHERE c.id=NEW.company_id AND c.owner_account_id=NEW.owner_account_id;
+ IF NEW.company_name IS NULL THEN RAISE EXCEPTION 'Company unavailable' USING ERRCODE='check_violation'; END IF;
+ RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION organizations.set_invited_company_name() FROM PUBLIC;
+CREATE TRIGGER organizations_invited_name BEFORE INSERT ON organizations.representatives
+ FOR EACH ROW EXECUTE FUNCTION organizations.set_invited_company_name();
 
 CREATE FUNCTION organizations.enforce_representative_transition() RETURNS trigger
 LANGUAGE plpgsql SET search_path='' AS $$
