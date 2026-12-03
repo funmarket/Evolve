@@ -1,0 +1,4 @@
+.cast-banner{display:grid;grid-template-columns:minmax(0,1fr) clamp(60px,19vw,112px);align-items:center;gap:clamp(.35rem,2vw,1rem)}
+.cast-banner-copy{min-inline-size:0}
+.cast-bottle-art{display:block;inline-size:100%;block-size:auto;pointer-events:none;user-select:none}
+@media(max-width:350px){.cast-banner .daily-banner-lead{gap:.4rem}.cast-banner .daily-glyph{inline-size:34px;block-size:34px}}
