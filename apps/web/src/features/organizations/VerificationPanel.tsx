@@ -1,9 +1,9 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import type {Locale} from '../../localization/locales.ts';
 import {privateApi} from '../../auth/privateApi.ts';
 import {draftCopy} from '../drafts/draftCopy.ts';
 import {organizationCopy} from './copy.ts';
-import {representationCopy,verificationCopy} from './verificationCopy.ts';
+import {registryUrlHelp,representationCopy,verificationCopy} from './verificationCopy.ts';
 
 const base='/api/v1/organizations/verification';
 type Kind='approve'|'reject'|'revoke';
@@ -12,6 +12,7 @@ type Overview={canReview:boolean;cases:Case[]};
 type Company={id:string;name:string;role:'owner'|'representative';verification:'verified'|'unverified'};
 export const verificationAvailable=import.meta.env.VITE_EVOLVE_ORGANIZATION_VERIFICATION_ENABLED==='true';
 export function VerificationPanel({user,locale,companies,refresh}:{user:string;locale:Locale;companies:Company[];refresh:(signal:AbortSignal)=>Promise<unknown>}){
+ const registryHelpId=useId(),registryHelp=registryUrlHelp(locale);
  const v=verificationCopy(locale),c=organizationCopy(locale),common=draftCopy(locale);
  const [methodLabel,contactLabel,domainLabel,referenceLabel]=representationCopy(locale);
  const [model,setModel]=useState<Overview|null>(null),[queue,setQueue]=useState<Case[]>([]);
@@ -54,7 +55,8 @@ export function VerificationPanel({user,locale,companies,refresh}:{user:string;l
     {own.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
    <label>{v.registryCountry}<input required maxLength={2} minLength={2} pattern="[A-Za-z]{2}" dir="ltr" value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)}/></label>
    <label>{v.registryReference}<input required maxLength={100} minLength={2} dir="auto" value={registryReference} onChange={e=>setRegistryReference(e.target.value)}/></label>
-   <label>{v.registryUrl}<input required maxLength={500} type="url" dir="ltr" value={registryUrl} onChange={e=>setRegistryUrl(e.target.value)}/></label>
+   <label>{v.registryUrl}<input required maxLength={500} type="url" dir="ltr" pattern="[^#]+" aria-describedby={registryHelpId} title={registryHelp} value={registryUrl} onChange={e=>setRegistryUrl(e.target.value)}/></label>
+   <small id={registryHelpId} className="org-reference">{registryHelp}</small>
    <button className="ui-pill" data-tone="teal" disabled={busy||!own.some(x=>x.id===company)}>{v.submit}</button>
   </form>}
   <ul className="org-list">{model?.cases.map(x=><li key={x.id}><bdi>{x.legalName}</bdi> · {state[x.state]}</li>)}</ul>
