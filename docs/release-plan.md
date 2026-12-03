@@ -59,10 +59,10 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Welcome, sign in and onboarding | Partial: configured email callback and draft route; real public mail and onboarding open |
 | Home and social feed | Partial: Home entry; social feed not connected |
 | Explore and discovery | Partial: discovery route; no public or private indexes wired |
-| Profile and Passport | Partial: [named Passport credit and hiring contact](passport-credit.md); candidate subject to staging verification |
+| Profile and Passport | Partial: [named Passport credit and hiring contact](passport-credit.md); staging API/browser fixture verified; broader Passport and company discovery remain open |
 | Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) staging API/DAL and published web bundle verified; ORIGIN and Passport are separate gates |
-| Lock and confidential access | Partial: [ORIGIN registration and named-account grant controls](origin-registration.md); staging API grant/revoke and signed receipt verified; named funding inquiry candidate is part of the next staging gate |
-| Gateway and companies | Partial: named funding inquiry candidate; company verification, onboarding and open opportunities remain out of this slice |
+| Lock and confidential access | Partial: [ORIGIN registration and named-account grant controls](origin-registration.md); staging API grant/revoke, signed receipt and separately opted-in funding inquiry verified |
+| Gateway and companies | Partial: staging named funding inquiry verified; company verification, onboarding and open opportunities remain out of this slice |
 | GigSwap and Contracts | Partial: Gigs shell only; hiring, milestones and contracts not connected |
 | Spark and ICL | Open: support and launch lanes |
 | Deals and Capital | Open: partnership, investment and deal protections |
