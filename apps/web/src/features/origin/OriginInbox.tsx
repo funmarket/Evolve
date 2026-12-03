@@ -1,13 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
-import {PrivateApiError} from '../../auth/privateApi.ts';
+import {PrivateApiError,privateApi} from '../../auth/privateApi.ts';
 import type {Locale} from '../../localization/locales.ts';
 import {draftCopy} from '../drafts/draftCopy.ts';
 import {downloadReceipt,originApi} from './api.ts';
+import {passportCopy,passportControls} from '../passport/copy.ts';
+import {forgeCopy} from '../drafts/forgeCopy.ts';
 import {originCopy} from './copy.ts';
 
 export function OriginInbox({user,locale}:{user:string;locale:Locale}){
- const c=originCopy(locale), g=draftCopy(locale);
+ const c=originCopy(locale), g=draftCopy(locale), p=passportCopy(locale),controls=passportControls(locale), actions=forgeCopy(locale);
  const [data,setData]=useState<Awaited<ReturnType<typeof originApi.inbox>>|null>(null);
+ const [funding,setFunding]=useState(''),[note,setNote]=useState(''),[sent,setSent]=useState<string[]>([]);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState(false);
  const op=useRef<AbortController|null>(null);
@@ -41,6 +44,16 @@ export function OriginInbox({user,locale}:{user:string;locale:Locale}){
        const signed=await originApi.verify(s.id,user,signal);if(!signal.aborted)downloadReceipt(signed);
       })}>{c.verify}</button>}
      </div>
+     {s.state==='granted'&&s.allowFunding&&!sent.includes(s.id)&&funding!==s.id&&<button type="button" className="ui-pill" disabled={busy} onClick={()=>{setFunding(s.id);setNote('');}}>{p.funding}</button>}
+     {s.state==='granted'&&s.allowFunding&&funding===s.id&&<form className="draft-form" onSubmit={e=>{e.preventDefault();void run(async signal=>{
+      await privateApi('/api/v1/funding-inquiries',user,{signal,method:'POST',body:JSON.stringify({share:s.id,note})});
+      if(!signal.aborted){setSent(previous=>[...previous,s.id]);setFunding('');setNote('');}
+     });}}>
+      <label>{p.note}<textarea dir="auto" required maxLength={800} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
+      <button type="submit" className="ui-pill" disabled={busy||!note.trim()}>{p.send}</button>
+      <button type="button" className="ui-pill" onClick={()=>setFunding('')}>{actions.cancel}</button>
+     </form>}
+     {sent.includes(s.id)&&<p role="status">{controls.sentNote}</p>}
     </li>)}</ul></>}
  </details>;
 }

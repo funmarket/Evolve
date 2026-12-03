@@ -15,7 +15,7 @@ const db=new PGlite();
 let service;
 const signer=makeOriginSigner(generateKeyPairSync('ed25519').privateKey);
 before(async()=>{
- for(const f of ['0001_identity_forge.sql','0002_supabase_runtime.sql','0003_forge_lifecycle.sql','0004_origin_registration.sql','0005_origin_shares.sql']){
+ for(const f of ['0001_identity_forge.sql','0002_supabase_runtime.sql','0003_forge_lifecycle.sql','0004_origin_registration.sql','0005_origin_shares.sql','0007_permissioned_funding_inquiries.sql']){
   await db.exec(await readFile(new URL('../../packages/database/migrations/'+f,import.meta.url),'utf8'));
  }
  await db.query('INSERT INTO identity.accounts(id) VALUES($1),($2)',[a.accountId,b.accountId]);
@@ -99,4 +99,28 @@ test('Lock HTTP never discloses receipt before grant or after revoke',async()=>{
  assert.equal((await req(path+'/transition','a',{action:'revoke'})).status,200);
  assert.equal((await req(path+'/verify','b')).status,404);
  assert.equal((await req('keys/'+signer.keyId)).status,200);
+});
+
+test('funding notes require a second explicit opt-in, are participant-only, and revoke blocks future contact',async()=>{
+ const {lockShareTransition}=await import('../../apps/api/src/modules/lock/infrastructure/lockShareTransition.ts');
+ const {makeFundingInquiries}=await import('../../apps/api/src/modules/gateway/infrastructure/fundingInquiries.ts');
+ const {makePgOriginShares}=await import('../../apps/api/src/modules/lock/infrastructure/pgOriginShares.ts');
+ const runtime={transaction:fn=>db.transaction(async tx=>{await tx.exec('SET LOCAL ROLE evolve_runtime');return fn(tx);})};
+ const shares=makePgOriginShares(runtime), gateway=makeFundingInquiries(runtime,lockShareTransition);
+ const cert=(await service.list(a,project,null)).items[0];
+ const offered=await shares.offer(a,project,cert.certificateId,b.accountId);
+ assert.equal(await gateway.submit(b,offered.id,'Too early.'),null);
+ await shares.transition(b,offered.id,'request');
+ await shares.transition(a,offered.id,'grant');
+ assert.equal(await gateway.submit(b,offered.id,'Verification alone is not an opt-in.'),null);
+ await shares.transition(a,offered.id,'revoke');
+ const permitted=await shares.offer(a,project,cert.certificateId,b.accountId,true);
+ await shares.transition(b,permitted.id,'request');
+ await shares.transition(a,permitted.id,'grant');
+ assert.equal(await gateway.submit(a,permitted.id,'Not the recipient.'),null);
+ assert.ok(await gateway.submit(b,permitted.id,'Interested in discussing funding.'));
+ assert.equal((await gateway.list(a))[0].note,'Interested in discussing funding.');
+ assert.deepEqual(Object.keys((await gateway.list(a))[0]).sort(),['at','id','note','sent']);
+ await shares.transition(a,permitted.id,'revoke');
+ assert.equal(await gateway.submit(b,permitted.id,'No further contact.'),null);
 });

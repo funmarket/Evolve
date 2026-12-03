@@ -1,3 +1,9 @@
+import {lockShareTransition} from '../modules/lock/infrastructure/lockShareTransition.ts';
+import {makeFundingHandler} from '../modules/gateway/http/funding.ts';
+import {makeFundingInquiries} from '../modules/gateway/infrastructure/fundingInquiries.ts';
+import {makePassportService} from '../modules/passport/application/credit.ts';
+import {makePassportHandler} from '../modules/passport/http/passport.ts';
+import {makePgPassportRepository} from '../modules/passport/infrastructure/pgPassport.ts';
 import {createPrivateKey,createPublicKey,type KeyObject} from 'node:crypto';
 import {makeOriginService} from '../modules/lock/application/originRegistration.ts';
 import {evidenceDigest,makeOriginSigner} from '../modules/lock/domain/originCertificate.ts';
@@ -43,8 +49,17 @@ async function start() {
     const originService=signer?makeOriginService(makePgOriginRepository(database.db),draftService.get,signer):null;
     const draftHandler=makeDraftHandler(draftService,resolveActor);
     const originHandler=makeOriginHandler(originService,resolveActor,signer?makePgOriginShares(database.db):undefined,publicKeys);
-    const server = makeHttpServer(origin.origin, request=>new URL(request.url).pathname.startsWith('/api/v1/origin/')
-      ? originHandler(request):draftHandler(request));
+    const passportEnabled=process.env.EVOLVE_PASSPORT_ENABLED==='true';
+    if(passportEnabled)await database.verifyPassportRuntime();
+    const passportHandler=makePassportHandler(passportEnabled?makePassportService(makePgPassportRepository(database.db),draftService.get):null,resolveActor);
+    const fundingHandler=makeFundingHandler(passportEnabled&&signer?makeFundingInquiries(database.db,lockShareTransition):null,resolveActor);
+    const server = makeHttpServer(origin.origin, request=>{
+      const path=new URL(request.url).pathname;
+      if(path==='/api/v1/funding-inquiries')return fundingHandler(request);
+      if(path.startsWith('/api/v1/origin/'))return originHandler(request);
+      if(path==='/api/v1/passport'||path.startsWith('/api/v1/passport/'))return passportHandler(request);
+      return draftHandler(request);
+    });
     server.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log('EVOLVE private API listening on port '+port));
     server.once('error', () => {
       console.error('EVOLVE could not start its HTTP server');

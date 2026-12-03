@@ -15,3 +15,17 @@ const content:Record<Locale,readonly string[]>={
 export function originCopy(locale:Locale){
  return Object.fromEntries(keys.map((key,i)=>[key,content[locale][i]??content.en[i]])) as Record<typeof keys[number],string>;
 }
+
+const fundingConsent={
+ en:'Allow one funding inquiry after I grant receipt access',
+ fr:'Autoriser une demande de financement après avoir accordé l’accès',
+ ar:'اسمح باستفسار تمويل واحد بعد منح الوصول إلى الإيصال',
+ fa:'پس از دادن دسترسی به رسید، یک درخواست تأمین مالی مجاز باشد',
+ ja:'受領証へのアクセス許可後、資金調達の問い合わせを1件許可',
+ es:'Permitir una consulta de financiación después de conceder acceso',
+ ru:'Разрешить один запрос о финансировании после выдачи доступа к квитанции',
+ pt:'Permitir uma consulta de financiamento após conceder acesso ao recibo',
+ 'zh-Hans':'授予回执访问权限后，允许发送一次融资咨询',
+ de:'Nach Freigabe des Belegs eine Finanzierungsanfrage erlauben',
+} as const satisfies Record<Locale,string>;
+export function originFundingConsent(locale:Locale){return fundingConsent[locale];}

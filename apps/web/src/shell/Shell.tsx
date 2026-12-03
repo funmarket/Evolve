@@ -7,6 +7,7 @@ import {messages,type Label} from '../localization/messages.ts';
 import {Overlay} from './Overlay.tsx';
 import {Home} from '../pages/Home.tsx';
 import {Settings} from '../pages/Settings.tsx';
+import {PassportPage} from '../features/passport/PassportPage.tsx';
 import {GigsPage} from '../features/gigs/GigsPage.tsx';
 import {NotificationsPage} from '../features/notifications/NotificationsPage.tsx';
 import {useScrollNavigation} from './useScrollNavigation.ts';
@@ -48,7 +49,7 @@ export function Shell() {
    <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/>
    <Route path="/explore" element={empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
-   <Route path="/profile" element={empty('profile','emptyProfile')}/>
+   <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>
    <Route path="/signin" element={<DraftSignIn locale={preferences.locale} webSession={webSession}/>}/>
    <Route path="/drafts" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="list"/>}/>
    <Route path="/drafts/new" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="new"/>}/>

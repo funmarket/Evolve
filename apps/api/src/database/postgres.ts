@@ -54,7 +54,13 @@ export function openDatabase(connectionString: string) {
     },
     verifyOriginRuntime: () => db.transaction(async tx => {
       await tx.query('SELECT certificate_id FROM origin_lock.receipts LIMIT 0');
-      await tx.query('SELECT id FROM origin_lock.shares LIMIT 0');
+      await tx.query('SELECT id,allow_funding FROM origin_lock.shares LIMIT 0');
+    }),
+    verifyPassportRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT account_id FROM passport.profiles LIMIT 0');
+      await tx.query('SELECT id FROM passport.credits LIMIT 0');
+      await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
+      await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
     close: () => pool.end(),
   };

@@ -3,7 +3,7 @@ import {PrivateApiError} from '../../auth/privateApi.ts';
 import type {Locale} from '../../localization/locales.ts';
 import {draftCopy} from '../drafts/draftCopy.ts';
 import {downloadReceipt,originApi,uuid,type Action,type Receipt,type ShareState} from './api.ts';
-import {originCopy} from './copy.ts';
+import {originCopy,originFundingConsent} from './copy.ts';
 
 export function OriginPanel({project,user,locale}:{project:string;user:string;locale:Locale}){
  const c=originCopy(locale), g=draftCopy(locale);
@@ -13,6 +13,7 @@ export function OriginPanel({project,user,locale}:{project:string;user:string;lo
  const [selected,setSelected]=useState('');
  const [fingerprint,setFingerprint]=useState('');
  const [recipient,setRecipient]=useState('');
+ const [allowFunding,setAllowFunding]=useState(false);
  const [next,setNext]=useState<number|null>(null);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState<string|null>(null);
@@ -80,13 +81,14 @@ export function OriginPanel({project,user,locale}:{project:string;user:string;lo
     if(!signal.aborted){setReceipts(previous=>[...previous,...data.items]);setNext(data.nextBefore);}
    })}>{g.more}</button>}
    {receipts.length>0&&<form className="draft-form" onSubmit={e=>{e.preventDefault();void run(async signal=>{
-    await originApi.offer(project,user,selected,recipient.trim(),signal);
-    if(!signal.aborted){setRecipient('');await reload(signal);}
+    await originApi.offer(project,user,selected,recipient.trim(),allowFunding,signal);
+    if(!signal.aborted){setRecipient('');setAllowFunding(false);await reload(signal);}
    });}}>
     <label>{c.version}<select value={selected} onChange={e=>setSelected(e.target.value)}>
      {receipts.map(r=><option key={r.certificateId} value={r.certificateId}>{r.version}</option>)}
     </select></label>
     <label>{c.recipient}<input dir="ltr" maxLength={36} autoComplete="off" value={recipient} onChange={e=>setRecipient(e.target.value)}/></label>
+    <label className="passport-check"><input type="checkbox" checked={allowFunding} onChange={e=>setAllowFunding(e.target.checked)}/>{originFundingConsent(locale)}</label>
     <button type="submit" className="ui-pill" disabled={busy||!selected||!uuid.test(recipient.trim())}>{c.offer}</button>
    </form>}
    {shares.length>0&&<ul className="forge-versions">{shares.map(s=><li key={s.id}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LockKeyhole } from 'lucide-react';
+import {messages} from '../../localization/messages.ts';
 import type { Locale } from '../../localization/locales.ts';
 import { draftApi, DraftApiError, type Draft, type Objective, type TeamPlaceholder, type Transition } from './draftApi.ts';
 import {OriginPanel} from '../origin/OriginPanel.tsx';
@@ -110,6 +111,7 @@ export function DraftEditor({ locale, userId, id }: { locale: Locale; userId: st
       busy={saving||Boolean(error)||title!==draft.title||summary!==(draft.summary??'')||
         JSON.stringify(objectives)!==JSON.stringify(draft.objectives??[])||JSON.stringify(team)!==JSON.stringify(draft.team??[])}
       transition={action=>void changeLifecycle(action)}/>}
+    {!loading&&draft?.closeReason&&error!=='expired'&&<Link className="ui-pill" to="/profile" state={{closedProject:draft.id}}>{messages[locale].profile}</Link>}
     {!loading&&draft&&error!=='expired'&&<OriginPanel project={draft.id} user={userId} locale={locale}/>}
   </section>;
 }

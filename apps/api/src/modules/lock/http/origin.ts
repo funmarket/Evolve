@@ -66,9 +66,9 @@ export function makeOriginHandler(service:OriginService|null,resolveActor:Resolv
           if(request.method==='GET')return data(await shares.byProject(actor,id));
           if(request.method==='POST'){
             const body=await payload(request);
-            if(!body||Object.keys(body).length!==2||typeof body.certificateId!=='string'||!uuid.test(body.certificateId)||
+            if(!body||Object.keys(body).some(k=>!['certificateId','recipientAccountId','allowFunding'].includes(k))||(body.allowFunding!==undefined&&typeof body.allowFunding!=='boolean')||typeof body.certificateId!=='string'||!uuid.test(body.certificateId)||
                typeof body.recipientAccountId!=='string'||!uuid.test(body.recipientAccountId))return error(400,'invalid_grant');
-            const share=await shares.offer(actor,id,body.certificateId,body.recipientAccountId);
+            const share=await shares.offer(actor,id,body.certificateId,body.recipientAccountId,body.allowFunding===true);
             return share?data(share,201):error(404,'not_found');
           }
         }

@@ -11,3 +11,6 @@
 .forge-actions{display:flex;flex-wrap:wrap;gap:.65rem}
 .forge-versions{padding-inline-start:1.5rem;overflow-wrap:anywhere}
 .forge-versions p{white-space:pre-wrap}
+.draft-form .passport-check{display:flex;align-items:center;gap:.55rem}
+.draft-form .passport-check input{inline-size:auto;margin:0}
+.draft-form select{display:block;max-inline-size:100%;margin-block-start:.35rem}
