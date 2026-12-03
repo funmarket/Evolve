@@ -1,11 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
-import {privateApi,privateResponse,PrivateApiError} from '../../auth/privateApi.ts';
+import {privateApi,PrivateApiError} from '../../auth/privateApi.ts';
 import './imagePreview.css';
+import {readRestrictedImage} from './restrictedImage.ts';
 
 type Labels={label:string;hint:string;upload:string;remove:string;loading:string;error:string;saved:string;invalid:string};
-type Props={path:string;user:string;labels:Labels;kind?:'avatar'|'cover'};
+type Props={path:string;user:string;labels:Labels;kind?:'avatar'|'cover';onChange?:()=>void};
 const TYPES=['image/jpeg','image/png','image/webp'];
-export function RestrictedImageUpload({path,user,labels:c,kind='avatar'}:Props){
+export function RestrictedImageUpload({path,user,labels:c,kind='avatar',onChange}:Props){
  const [enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
  const [file,setFile]=useState<File|null>(null);
  const [status,setStatus]=useState(''),[src,setSrc]=useState<string|null>(null);
@@ -20,10 +21,8 @@ export function RestrictedImageUpload({path,user,labels:c,kind='avatar'}:Props){
     if(ctl.signal.aborted)return;
     setEnabled(snapshot.enabled);
     if(!snapshot.enabled||!snapshot.hasAvatar){setSrc(null);return;}
-    const result=await privateResponse(path+'?variant=card',user,{signal:ctl.signal});
-    const blob=await result.blob();
+    const blob=await readRestrictedImage(path,user,'card',ctl.signal);
     if(ctl.signal.aborted)return;
-    if(result.headers.get('content-type')!=='image/webp'||blob.size>512*1024){setError(c.error);return;}
     const next=URL.createObjectURL(blob);
     setSrc(next);objectUrl.current=next;
    }catch(e){
@@ -41,7 +40,7 @@ export function RestrictedImageUpload({path,user,labels:c,kind='avatar'}:Props){
   try{
    await privateApi(path,user,remove?{method:'DELETE',signal:ctl.signal}
     :{method:'POST',body:file,headers:{'Content-Type':file!.type},signal:ctl.signal});
-   if(!ctl.signal.aborted){setFile(null);setSrc(null);setStatus(c.saved);setVersion(v=>v+1);}
+   if(!ctl.signal.aborted){setFile(null);setSrc(null);setStatus(c.saved);setVersion(v=>v+1);onChange?.();}
   }catch(e){
    if(!ctl.signal.aborted)setError(e instanceof PrivateApiError&&[413,415,422].includes(e.status)?c.invalid:c.error);
   }finally{if(!ctl.signal.aborted){call.current=null;setBusy(false);}}

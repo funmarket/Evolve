@@ -23,7 +23,7 @@ type Model={
  inquiries:{id:string;note:string;at:string;sent:boolean}[];
 };
 const route='/api/v1/passport';
-export function PassportPage({session,locale}:{session:WebSession;locale:Locale}){
+export function PassportPage({session,locale,onAvatarChange}:{session:WebSession;locale:Locale;onAvatarChange:()=>void}){
  const labels=messages[locale], common=draftCopy(locale);
  const {state}=useLocation();
  if(session.state==='loading')return <p role="status">{common.loading}</p>;
@@ -32,9 +32,9 @@ export function PassportPage({session,locale}:{session:WebSession;locale:Locale}
   {session.state==='off'?<p>{common.unavailable}</p>:<Link className="ui-pill" to="/signin" state={{next:'/profile'}}>{common.signIn}</Link>}
  </section>;
  const candidate=typeof state?.closedProject==='string'&&uuid.test(state.closedProject)?state.closedProject:'';
- return <SignedPassport key={session.session.user.id} user={session.session.user.id} locale={locale} candidate={candidate}/>;
+ return <SignedPassport key={session.session.user.id} user={session.session.user.id} locale={locale} candidate={candidate} onAvatarChange={onAvatarChange}/>;
 }
-function SignedPassport({user,locale,candidate}:{user:string;locale:Locale;candidate:string}){
+function SignedPassport({user,locale,candidate,onAvatarChange}:{user:string;locale:Locale;candidate:string;onAvatarChange:()=>void}){
  const c=passportCopy(locale), controls=passportControls(locale), common=draftCopy(locale), forge=forgeCopy(locale), origin=originCopy(locale);
  const [model,setModel]=useState<Model|null>(null);
  const [drafts,setDrafts]=useState<Draft[]>([]);
@@ -84,7 +84,7 @@ function SignedPassport({user,locale,candidate}:{user:string;locale:Locale;candi
     <label>{c.headline}<input maxLength={140} value={headline} onChange={e=>setHeadline(e.target.value)} dir="auto"/></label>
     <button className="ui-pill" type="submit" disabled={busy||!name.trim()}>{controls.save}</button>
    </form>
-   {model.profile&&<RestrictedImageUpload path="/api/v1/passport/avatar" user={user}
+   {model.profile&&<RestrictedImageUpload path="/api/v1/passport/avatar" user={user} onChange={onAvatarChange}
      labels={{...mediaCopy(locale),loading:common.loading,error:common.fail,saved:controls.save}}/>}
    {model.profile&&<RestrictedImageUpload path="/api/v1/passport/cover" user={user} kind="cover"
      labels={{...coverCopy(locale),loading:common.loading,error:common.fail,saved:controls.save}}/>}

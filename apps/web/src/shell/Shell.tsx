@@ -1,3 +1,5 @@
+import {AccountAvatar} from './AccountAvatar.tsx';
+import {useAccountAvatar} from '../features/passport/useAccountAvatar.ts';
 import {BrandLink} from './brand/BrandLink.tsx';
 import {DiscoveryPage,permissionedDiscoveryAvailable} from '../features/discovery/DiscoveryPage.tsx';
 import {useState,useRef,useEffect} from 'react';
@@ -37,6 +39,7 @@ export function Shell() {
  const {preferences,setPreferences}=usePreferences();
  const webSession=useWebSession();
  const signedIn=webSession.state==='signedIn';
+ const avatar=useAccountAvatar(signedIn?webSession.session.user.id:null);
  const authCopy=draftCopy(preferences.locale);
  const [panel,setPanel]=useState<'drawer'|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
@@ -54,7 +57,7 @@ export function Shell() {
  const empty=(title:Label,body:Label)=><section className="empty-page"><p className="eyebrow">{t('preview')}</p><h1>{t(title)}</h1><p>{t(body)}</p></section>;
  return <>
  <header className="topbar" dir={dir.shell}><div className="header-inner">
-  <button className="avatar" aria-label={t('account')} aria-haspopup="dialog" aria-expanded={panel==='drawer'} onClick={e=>open(e.currentTarget)}><UserRound size={19} aria-hidden/></button>
+  <button className="avatar" aria-label={t('account')} aria-haspopup="dialog" aria-expanded={panel==='drawer'} onClick={e=>open(e.currentTarget)}><AccountAvatar src={avatar.src}/></button>
   <BrandLink/>
   <NavLink className="header-alert" data-tone="coral" to={notificationPath} aria-label={unread?`${t('notifications')} · ${unreadLabel}: ${unread.toLocaleString(preferences.locale)}`:t('notifications')}><Bell size={21} aria-hidden/>{unread>0&&<span className="header-alert-count" aria-hidden>{unread>99?'99+':unread.toLocaleString(preferences.locale)}</span>}</NavLink>
  </div></header>
@@ -69,7 +72,7 @@ export function Shell() {
    <Route path="/messages/:id" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t} locale={preferences.locale} session={webSession} onRead={()=>setNotifyRevision(v=>v+1)}/>}/>
    {organizationsAvailable&&<Route path="/organizations" element={<OrganizationsPage session={webSession} locale={preferences.locale}/>}/>}
-   <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale}/>}/>
+   <Route path="/profile" element={<PassportPage session={webSession} locale={preferences.locale} onAvatarChange={avatar.refresh}/>}/>
    <Route path="/signin" element={<DraftSignIn locale={preferences.locale} webSession={webSession}/>}/>
    <Route path="/drafts" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="list"/>}/>
    <Route path="/drafts/new" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="new"/>}/>
@@ -86,7 +89,7 @@ export function Shell() {
   })}
  </div></nav>
  {panel==='drawer'&&<Overlay kind="drawer" title={t('account')} closeLabel={t('close')} onClose={close}>
-   <div className="drawer-identity"><span className="avatar"><UserRound size={19} aria-hidden/></span><div><strong>EVOLVE</strong><p>{t('guest')}</p></div></div>
+   <div className="drawer-identity"><span className="avatar"><AccountAvatar src={avatar.src}/></span><div><strong>EVOLVE</strong><p>{t('guest')}</p></div></div>
    <Link className="drawer-row" data-tone="teal" to="/profile" onClick={close}><UserRound size={21} aria-hidden/>{t('profile')}<ArrowUpRight size={15} aria-hidden/></Link>
    {supabase&&<Link className="drawer-row" data-tone="violet" to={signedIn?'/drafts/new':'/signin'} state={signedIn?undefined:{next:'/drafts/new'}} onClick={close}><Plus size={21} aria-hidden/>{t('create')}<ArrowUpRight size={15} aria-hidden/></Link>}
    {supabase && (signedIn
