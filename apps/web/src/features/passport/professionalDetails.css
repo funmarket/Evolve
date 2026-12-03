@@ -1,0 +1,5 @@
+.professional-details,.professional-details .draft-form{min-inline-size:0;overflow-wrap:anywhere}
+.professional-details .draft-form{grid-template-columns:minmax(0,1fr)}
+.professional-details .draft-form select{display:block;max-inline-size:100%;min-inline-size:0}
+.professional-about{white-space:pre-wrap}
+.professional-skills,.professional-links{padding-inline-start:1.25rem}

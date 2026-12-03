@@ -1,0 +1,19 @@
+.home-journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .6rem;
+  margin-block-start: 1.1rem;
+}
+.home-journey-actions .ui-pill {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  text-align: start;
+}
+.home-journey-actions svg { flex: none; }
+.hero-copy .home-journey-note:not(.eyebrow) {
+  max-inline-size: 48ch;
+  margin-block: .75rem 0;
+  font-size: .83rem;
+}

@@ -1,0 +1,12 @@
+.org-workspace{display:grid;gap:1rem;max-inline-size:46rem;margin-inline:auto}
+.org-hero{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.org-hero h1,.org-panel h2,.org-panel h3{margin:0}
+.org-hero p,.org-meta{margin:.35rem 0}
+.org-icon{display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--glyph-radius);inline-size:3.25rem;block-size:3.25rem;color:var(--icon-blue);background:color-mix(in srgb,var(--icon-blue) 12%,var(--surface))}
+.org-panel{padding:1rem;border:1px solid var(--border);border-radius:var(--card-radius);min-inline-size:0;overflow-wrap:anywhere}
+.org-list{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+.org-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-block-start:.6rem}
+.org-actions .ui-pill{min-block-size:44px}
+.org-reference{font-size:.875rem;overflow-wrap:anywhere}
+.org-panel .draft-form{grid-template-columns:minmax(0,1fr)}
+.org-panel .draft-form select{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%;box-sizing:border-box}

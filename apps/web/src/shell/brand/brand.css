@@ -1,0 +1,7 @@
+.wordmark{display:grid;place-items:center;justify-self:center;inline-size:clamp(9rem,43vw,13rem);max-inline-size:100%;min-block-size:44px;border-radius:8px}
+.wordmark img{display:block;inline-size:100%;block-size:auto}
+.wordmark .wordmark-dark{mix-blend-mode:screen}
+.wordmark .wordmark-light{display:none;mix-blend-mode:multiply}
+:root[data-theme="light"] .wordmark .wordmark-dark{display:none}
+:root[data-theme="light"] .wordmark .wordmark-light{display:block}
+.wordmark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

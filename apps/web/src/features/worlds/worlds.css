@@ -1,0 +1,17 @@
+.world-stack{display:grid;gap:.56rem;min-inline-size:0}
+.world-stack summary{cursor:pointer;font-weight:700;min-block-size:44px}
+.world-stack summary svg{vertical-align:middle;margin-inline-end:.45rem;color:var(--icon-violet)}
+.world-stack label{display:grid;gap:.3rem;font-weight:650}
+.world-stack :is(input,textarea,select){max-inline-size:100%;min-inline-size:0;inline-size:100%;min-block-size:44px;padding:.57rem .72rem;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--border);border-radius:.68rem}
+.world-stack textarea{resize:vertical}
+.world-stack :is(input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.world-stack>button{justify-self:start}
+.world-list{list-style:none;padding:0;margin:0;display:grid;gap:.48rem}
+.world-row,.world-review{min-block-size:44px;border:1px solid var(--card-edge);border-radius:var(--glyph-radius);padding:.55rem .68rem;min-inline-size:0}
+.world-row{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.world-row small{display:block;color:var(--muted)}
+a.world-row:hover,.world-review{background:var(--raised)}
+.world-row svg{color:var(--icon-violet)}
+.world-review p,.world-summary{white-space:pre-wrap;overflow-wrap:anywhere}
+.world-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.world-token{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
