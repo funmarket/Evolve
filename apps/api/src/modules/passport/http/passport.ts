@@ -1,5 +1,7 @@
 import type {ResolveVerifiedActor} from '../../identity/verifiedActor.ts';
 import type {PassportService} from '../application/credit.ts';
+import {parseProfessionalDetails} from '../domain/professionalDetails.ts';
+import type {PassportDetailsRepository} from '../application/details.ts';
 
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const root='/api/v1/passport';
@@ -10,14 +12,14 @@ function clean(value:unknown,max:number,empty=false){
  if(typeof value!=='string')return null;
  const s=value.trim();return (empty||s)&&[...s].length<=max&&!/[\u0000-\u001f\u007f]/u.test(s)?s:null;
 }
-async function body(request:Request):Promise<Record<string,unknown>|null>{
+async function body(request:Request,limit=4096):Promise<Record<string,unknown>|null>{
  if(!request.body||request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()!=='application/json')return null;
- const reader=request.body.getReader();const all=new Uint8Array(4096);let pos=0;
+ const reader=request.body.getReader();const all=new Uint8Array(limit);let pos=0;
  try{
   for(;;){
    const r=await reader.read();
    if(r.done)break;
-   if(pos+r.value.length>4096){void reader.cancel().catch(()=>undefined);return null;}
+   if(pos+r.value.length>limit){void reader.cancel().catch(()=>undefined);return null;}
    all.set(r.value,pos);pos+=r.value.length;
   }
   const x:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(all.subarray(0,pos)));
@@ -28,15 +30,25 @@ async function body(request:Request):Promise<Record<string,unknown>|null>{
 function fields(value:Record<string,unknown>,keys:string[]){
  return Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 }
-export function makePassportHandler(service:PassportService|null,resolve:ResolveVerifiedActor){
+export function makePassportHandler(service:PassportService|null,resolve:ResolveVerifiedActor,details:PassportDetailsRepository|null=null){
  return async(request:Request):Promise<Response>=>{
   const url=new URL(request.url), path=url.pathname;
-  if(![root,root+'/profile',root+'/credits',root+'/withdraw',root+'/contact'].includes(path))return fail(404,'not_found');
+  if(![root,root+'/profile',root+'/details',root+'/credits',root+'/withdraw',root+'/contact'].includes(path))return fail(404,'not_found');
   try{
    const actor=await resolve(request);
    if(!actor)return fail(401,'authentication_required');
    if(!service)return fail(503,'passport_unavailable');
    if(url.search)return fail(400,'invalid_query');
+   if(request.method==='GET'&&path===root+'/profile')return ok(await service.profile(actor));
+   if(path===root+'/details'){
+    if(!details)return fail(503,'professional_details_unavailable');
+    if(request.method==='GET')return ok(await details.read(actor));
+    if(request.method!=='POST')return fail(405,'method_not_allowed');
+    const value=await body(request,8192),input=value&&parseProfessionalDetails(value);
+    if(!input)return fail(400,'invalid_input');
+    const saved=await details.save(actor,input);
+    return saved?ok(saved):fail(404,'passport_profile_required');
+   }
    if(request.method==='GET'&&path===root){
     const [profile,shared,received,inquiries]=await Promise.all([service.profile(actor),service.own(actor),service.inbox(actor),service.inquiries(actor)]);
     return ok({profile,shared,received,inquiries});

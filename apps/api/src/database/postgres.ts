@@ -62,6 +62,9 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
       await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
+    verifyPassportDetailsRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT account_id FROM passport.professional_details LIMIT 0');
+    }),
     verifyWorldsRuntime: () => db.transaction(async tx => {
       const {rows}=await tx.query<{allowed:boolean}>(`SELECT
         has_function_privilege(current_user,'worlds.read(text,uuid,timestamptz,uuid)','EXECUTE')

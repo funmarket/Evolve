@@ -21,3 +21,7 @@ Allow an explicit opt-in **listed, approval-only World**: show a small teaser an
 ## Acceptance order
 
 Private editor and existing avatar/cover regression; two-account visitor opt-in plus withdrawal and negative permissions; credential evidence semantics; completed GigSwap projection once a real contract flow exists. Use real staging and disposable accounts, test Arabic/Persian content-only RTL and phone widths. No public signup, external data uploads, or new financial capabilities are in this proposal.
+
+## First implementation checkpoint
+
+The foundation branch adds an owner-only Professional Details editor for About, skills, portfolio links and availability, with a preview of saved values. Staging needs migration `0018_passport_professional_details`, the private details server flag, and hosted two-account acceptance. The saved details do not enter Passport credit payloads, Discovery, a visitor route, ORIGIN, or hiring invitations. Portfolio links are validated and displayed as text, not automatically fetched by the server. The account drawer reads the signed-in owner's saved Passport display name instead of showing a fixed Guest identity; guest copy remains a legitimate signed-out state. No existing profile is backfilled.

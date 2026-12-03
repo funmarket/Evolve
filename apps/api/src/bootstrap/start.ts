@@ -24,6 +24,7 @@ import {makeFundingHandler} from '../modules/gateway/http/funding.ts';
 import {makeFundingInquiries} from '../modules/gateway/infrastructure/fundingInquiries.ts';
 import {makePassportService} from '../modules/passport/application/credit.ts';
 import {makePassportHandler} from '../modules/passport/http/passport.ts';
+import {makePgPassportDetails} from '../modules/passport/infrastructure/pgProfessionalDetails.ts';
 import {makePgPassportRepository} from '../modules/passport/infrastructure/pgPassport.ts';
 import {createPrivateKey,createPublicKey,type KeyObject} from 'node:crypto';
 import {makeOriginService} from '../modules/lock/application/originRegistration.ts';
@@ -72,7 +73,10 @@ async function start() {
     const originHandler=makeOriginHandler(originService,resolveActor,signer?makePgOriginShares(database.db):undefined,publicKeys);
     const passportEnabled=process.env.EVOLVE_PASSPORT_ENABLED==='true';
     if(passportEnabled)await database.verifyPassportRuntime();
-    const passportHandler=makePassportHandler(passportEnabled?makePassportService(makePgPassportRepository(database.db),draftService.get):null,resolveActor);
+    const detailsEnabled=passportEnabled&&process.env.EVOLVE_PASSPORT_DETAILS_ENABLED==='true';
+    if(detailsEnabled)await database.verifyPassportDetailsRuntime();
+    const passportHandler=makePassportHandler(passportEnabled?makePassportService(makePgPassportRepository(database.db),draftService.get):null,
+      resolveActor,detailsEnabled?makePgPassportDetails(database.db):null);
     const fundingHandler=makeFundingHandler(passportEnabled&&signer?makeFundingInquiries(database.db,lockShareTransition):null,resolveActor);
     // The operator may enable this only after the actual private R2 provider is verified.
     const mediaEnabled=passportEnabled&&process.env.EVOLVE_MEDIA_R2_VERIFIED==='true'&&process.env.EVOLVE_MEDIA_ENABLED==='true';

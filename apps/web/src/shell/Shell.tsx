@@ -1,3 +1,4 @@
+import {AccountDrawerIdentity} from './AccountDrawerIdentity.tsx';
 import {AccountAvatar} from './AccountAvatar.tsx';
 import {useAccountAvatar} from '../features/passport/useAccountAvatar.ts';
 import {BrandLink} from './brand/BrandLink.tsx';
@@ -89,7 +90,8 @@ export function Shell() {
   })}
  </div></nav>
  {panel==='drawer'&&<Overlay kind="drawer" title={t('account')} closeLabel={t('close')} onClose={close}>
-   <div className="drawer-identity"><span className="avatar"><AccountAvatar src={avatar.src}/></span><div><strong>EVOLVE</strong><p>{t('guest')}</p></div></div>
+   <AccountDrawerIdentity user={signedIn?webSession.session.user.id:null} src={avatar.src}
+     account={t('account')} profile={t('profile')} guest={t('guest')}/>
    <Link className="drawer-row" data-tone="teal" to="/profile" onClick={close}><UserRound size={21} aria-hidden/>{t('profile')}<ArrowUpRight size={15} aria-hidden/></Link>
    {supabase&&<Link className="drawer-row" data-tone="violet" to={signedIn?'/drafts/new':'/signin'} state={signedIn?undefined:{next:'/drafts/new'}} onClick={close}><Plus size={21} aria-hidden/>{t('create')}<ArrowUpRight size={15} aria-hidden/></Link>}
    {supabase && (signedIn
