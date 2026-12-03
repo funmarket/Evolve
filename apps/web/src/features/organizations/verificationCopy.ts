@@ -27,3 +27,17 @@ const proof:Record<Locale,readonly [string,string,string,string]>={
  de:['Vertretungsbefugnis bestätigen','Unabhängig bestätigter Firmenkontakt','Unabhängig verifizierte offizielle Domain','Unabhängiger Nachweis der Befugnis (keine Passwörter oder persönlichen Dokumente)'],
 };
 export const representationCopy=(locale:Locale)=>proof[locale];
+
+const registryHelp:Record<Locale,string>={
+ "en": "Use the official registry’s homepage if the link on your extract contains #. Enter the official registration number separately.",
+ "fr": "Si le lien sur votre extrait contient #, utilisez la page d’accueil du registre officiel. Saisissez le numéro officiel d’enregistrement séparément.",
+ "ar": "إذا احتوى رابط المستخرج على #، فاستخدم الصفحة الرئيسية للسجل الرسمي. أدخل رقم التسجيل الرسمي في الحقل المخصص له.",
+ "fa": "اگر پیوند روی گواهی شامل # است، از صفحهٔ اصلی سامانهٔ ثبت رسمی استفاده کنید. شمارهٔ ثبت رسمی را جداگانه وارد کنید.",
+ "ja": "登記証明書のリンクに # が含まれる場合は、公式登記サイトのトップページを入力してください。正式な登記番号は別欄に入力してください。",
+ "es": "Si el enlace de tu extracto contiene #, usa la página de inicio del registro oficial. Introduce el número de registro oficial por separado.",
+ "ru": "Если ссылка в выписке содержит #, укажите главную страницу официального реестра. Официальный регистрационный номер введите отдельно.",
+ "pt": "Se o link da certidão contiver #, use a página inicial do registro oficial. Insira o número de registro oficial separadamente.",
+ "zh-Hans": "如果登记摘录上的链接包含 #，请填写官方登记网站的首页，并在单独的字段中填写正式注册号。",
+ "de": "Wenn der Link auf dem Auszug ein # enthält, verwende die Startseite des offiziellen Registers. Gib die amtliche Registernummer separat ein."
+};
+export const registryUrlHelp=(locale:Locale)=>registryHelp[locale];
