@@ -1,0 +1,114 @@
+# EVOLVE release plan
+
+## Authority and baseline
+
+This register reconciles the owner-supplied **EVOLVE Master Planning Handoff** (2 December 2026) with later owner decisions and the live project. It preserves the original 46 checklist entries. The original widget counted items **reviewed**, not implementation. Evidence below is separate from that counter; an open item is not implicitly approved or complete.
+
+Baseline: `foundation/web-shell` at `6c65a14939a3c589f58eb8895fb5b0db1ae31ddf` (prior to this release-planning packet); `main` remains README-only. [Staging](https://evolve-funmarket-dev.vercel.app) is publicly reachable, not a complete beta. Vercel hosts the web UI, Railway the API, Supabase canonical PostgreSQL and Auth. Two disposable real Supabase accounts verified live private draft creation, edit, reload and denial for the second account; those fixtures were removed. Live callback allowlisting is verified; public mail delivery is not. Supabase's default mailer does not support public signup. No new AI/media infrastructure, native app, contracts or chain integration was deployed by that baseline.
+
+## Product and visual guardrails
+
+- **EVOLVE** is the working platform name. **ORIGIN** is a distinct evidence record/certificate, not a second app, patent, guarantee of ownership or statement of originality. The provided EVOLVE rising-E lockup is a candidate, not trademark clearance. The profile and mobile screenshots guide the clean visual hierarchy; older ORIGIN/NEXORA/NEXUS screens are references, not names, page order or content to copy.
+- Mission: help independent creators, developers and designers find opportunity, funding, paid work and collaborators without being required to reveal their work. Preserve the six pillars: Create, Discover, Work, Grow, Connect and Trust. Don’t put six pillar buttons in the bottom bar.
+- Current mobile order overrides the older mock: Home, Explore, Create, Gigs, Messages. Profile and Settings stay in the avatar drawer; language/appearance stay under Settings. Notifications stay in the header. Mobile navigation hides on downward scroll and returns upward. English, French, Arabic, Persian, Japanese, Spanish, Russian, Portuguese, Simplified Chinese and German are in the shell. Arabic/Persian reverse content only, not chrome positions. Keep Evolve-native palette labels and independently colored icons.
+- First journey: private Forge draft → separate ORIGIN registration → creator-approved teaser or scoped grant → relevant company request. No draft or evidence counts as public just because it exists. ORIGIN preserves exact bytes or an explicitly provided local fingerprint, history, trusted signing/time evidence and authorized verification. Public verification must not reveal confidential metadata, guessable private hashes, original files or contributor identities without permission.
+- Second journey: close a pitch without publishing the work → explicitly choose which contribution credit can appear on Passport → make eligible hiring contact possible. Default: no public credit. Represent the type of evidence and the creator’s role, not ownership inferences. A withdrawn credit stops being exposed on EVOLVE; do not promise to retract copies already taken by a recipient. Original evidence, public disclosure consent and pitch lifecycle remain independently owned.
+- Cloudflare is a candidate for R2 and the internal LLM adapter. Keep locked or private drafts out of model input by default, with no AI authority over identity, grants, money, moderation outcomes or proof. A failed Cloudflare Worker build from README-only `main` is not a reason to switch web providers or populate `main`.
+
+## Execution phases and checkpoints
+
+| Packet | Smallest useful outcome | Evidence required |
+|---|---|---|
+| Identity, shell and entrance | The Home page leads to real private drafting, not a misleading registration. Discovery remains separate; unfinished screens remain honest. | Home render and configured/unconfigured coverage, phone/RTL browser test, route guard and exact-head CI. Final naming and reachability must be tracked independently. |
+| Access and proof | Identity resolves a permissioned creator; Forge owns the draft/project, Lock owns ORIGIN and explicit disclosures, Global Media owns protected bytes. | Immutable registration, protected originals and derivatives, read-back of granted fields, no discovery leakage, cross-account denials, revoke tested. Add no tables until domain/contract/policy is specified. |
+| Closed-pitch credit | Close a pitch without republishing work; let the correct contributor opt into a minimal Passport credit and accept a hiring inquiry. | Consent, default invisible state, claim ownership, proof-boundary labels, revoke and no-leak tests across Passport, Explore and Gateway. |
+| Discovery and work | Publish only opt-in public records; connect company opportunities to permissioned creator contact; enable GigSwap hiring and contract milestones. | End-to-end create/read/update, eligibility, two-sided acceptance, loading/empty/error states and negative permission tests. Financial capabilities stay disabled until individually eligible. |
+| Settlement | Solana is the requested chain for eligible ordinary-web GigSwap escrow. Keep agreement state, chain settlement and ledger reconciliation separate; devnet before mainnet. | Threat model, independent program review, deployment/upgrade and key governance, exact-amount balanced journal, replay/idempotency, timeouts/disputes/refunds, confirmation/finality and reconciliation, legal/provider eligibility. No real-funds custody or rollout based solely on feature tests. |
+| Release | Validated beta, public email delivery, operational readiness and eligible native builds. | Real cohorts plus measure results, rollback/recovery drill, monitoring, verified backups, provider/domain settings, accessibility and multilingual checks on live endpoints. |
+
+Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockchain-guidelines), Telegram Mini App wallet/asset flows are restricted to the permitted TON/TON Connect scope. Keep Solana features unavailable and unpromoted inside Telegram, enforce host eligibility server-side, and never add a link or switch to evade these restrictions. Continue using the same frontend/backend and canonical account. A regular web release does not establish Telegram or app-store eligibility.
+
+## Original master checklist and current evidence
+
+`Partial` means a bounded code, spec or hosted result exists; it does not mark an original review item done. No placeholders are credited as implemented. Read the release gates above with each row.
+
+## Stage 0 — Product identity
+
+| Original item | Current evidence |
+|---|---|
+| Approve final brand name after clearance | Open: working name only; trademark clearance pending |
+| Approve logo direction and positioning | Partial: positioning established; final logo and seal not cleared |
+| Approve product mission and audience | Decided: creator-first opportunity, privacy and post-pitch credit |
+| Approve six product pillars | Decided: organizational pillars retained; product coverage open |
+
+## Stage 1 — Universal shell
+
+| Original item | Current evidence |
+|---|---|
+| Finalize mobile bottom navigation | Partial: current order implemented; release regressions still required |
+| Finalize extended application menu | Partial: avatar drawer live; scoped destinations and capability rules incomplete |
+| Design all six themes | Partial: shipped palettes supersede historic six-theme candidate sets; contrast certification open |
+| Finalize global component styles | Partial: shared styles; full component states and acceptance open |
+| Define localization and RTL behavior | Partial: ten locales; full coverage and RTL acceptance open |
+| Define Web/Telegram shared runtime | Partial: shared web entry; Telegram sign-in and session linking open |
+
+## Stage 2 — Page-by-page specification
+
+| Original item | Current evidence |
+|---|---|
+| Welcome, sign in and onboarding | Partial: configured email callback and draft route; real public mail and onboarding open |
+| Home and social feed | Partial: Home entry; social feed not connected |
+| Explore and discovery | Partial: discovery route; no public or private indexes wired |
+| Profile and Passport | Open: Passport credits, profile and sharing controls |
+| Forge and project details | Partial: private create/list/edit; wider project lifecycle open |
+| Lock and confidential access | Open: ORIGIN, proofs, grants and revocation |
+| Gateway and companies | Open: opt-in company membership, opportunities and requests |
+| GigSwap and Contracts | Partial: Gigs shell only; hiring, milestones and contracts not connected |
+| Spark and ICL | Open: support and launch lanes |
+| Deals and Capital | Open: partnership, investment and deal protections |
+| Messages, Worlds and Live | Partial: route only; realtime, groups and privacy open |
+| Gaming and Crypto | Open: separate strands; rollout eligibility open |
+| Governance and administration | Open: permission, audit, appeals and operations |
+
+## Stage 3 — Canonical technical blueprint
+
+| Original item | Current evidence |
+|---|---|
+| Finalize domain ownership | Partial: Forge/Identity owners; broader capability map open |
+| Define database model and relationships | Partial: schema and migrations for Identity and Forge only |
+| Define API contracts and authorization | Partial: private draft API, bearer verification and RLS |
+| Define Global Media rules | Open: canonical bytes, ACLs, quarantine and lifecycle |
+| Define financial and blockchain boundaries | Partial: web Solana direction, Telegram restriction and mainnet gates |
+| Define internal AI workflows | Open: advisory Cloudflare adapter, evals and access policy |
+| Define integration and acceptance tests | Partial: private-draft and shell checks; broader acceptance open |
+
+## Stage 4 — Engineering foundation
+
+| Original item | Current evidence |
+|---|---|
+| Create independent repository | Verified: independent funmarket/Evolve repository |
+| Establish modular monolith | Partial: current API uses per-module architecture; remaining domains open |
+| Establish architecture enforcement and CI | Partial: CI typechecks/tests/builds; architecture gates incomplete |
+| Configure isolated infrastructure | Partial: isolated development web/API/database; release readiness open |
+| Implement shared Web/Telegram identity | Open: verified Telegram init data and explicit linking |
+| Implement application shell and media foundations | Partial: app shell implemented; media foundation open |
+
+## Stage 5 — Feature implementation
+
+| Original item | Current evidence |
+|---|---|
+| Implement approved vertical slices | Partial: private draft flow exists; remaining verticals open |
+| Verify every frontend/backend/database connection | Partial: hosted draft flow only; full wiring incomplete |
+| Complete security and permission testing | Partial: isolated draft ownership check; broad threat review open |
+| Complete responsive and multilingual verification | Partial: shell locale support; cross-page acceptance open |
+| Release only eligible and verified financial capabilities | Open: financial actions unshipped and gated |
+
+## Stage 6 — Release and growth
+
+| Original item | Current evidence |
+|---|---|
+| Private beta | Open: staging is not a recruited beta |
+| Recruit real companies and creators | Open: no confirmed cohort |
+| Validate opportunity matching | Open: no live matching cohort evidence |
+| Measure retention and successful collaborations | Open: reliable metrics need live cohorts |
+| Prepare Android and iOS releases | Open: no production native builds |

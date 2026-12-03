@@ -1,12 +1,22 @@
-import { ArrowUpRight, BriefcaseBusiness, Layers3, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, Layers3, LockKeyhole, Sparkles } from 'lucide-react';
 import {Link} from 'react-router-dom';
 import type {Label} from '../localization/messages.ts';
-type Props={t:(k:Label)=>string};
-export function Home({t}:Props) {
+import type {Locale} from '../localization/locales.ts';
+import {homeJourneyCopy} from './homeJourneyCopy.ts';
+import './homeJourney.css';
+
+type Props={t:(k:Label)=>string; locale:Locale; draftsAvailable:boolean};
+export function Home({t,locale,draftsAvailable}:Props) {
+ const journey=homeJourneyCopy[locale];
  return <>
   <section className="hero">
    <div className="hero-copy"><p className="eyebrow">{t('tag')}</p><h1>{t('title')}</h1>
-   <p>{t('intro')}</p><Link className="ui-pill hero-action" data-tone="blue" to="/explore">{t('browse')}<ArrowUpRight size={17} aria-hidden/></Link></div>
+   <p>{journey.intro}</p>
+   <div className="home-journey-actions">
+    {draftsAvailable && <Link className="ui-pill" data-tone="mint" to="/drafts/new"><LockKeyhole size={17} aria-hidden/>{journey.action}</Link>}
+    <Link className="ui-pill" data-tone="blue" to="/explore">{t('browse')}<ArrowUpRight size={17} aria-hidden/></Link>
+   </div>
+   <p className="home-journey-note">{draftsAvailable?journey.privateNote:journey.unavailable}</p></div>
    <div className="orbit" aria-hidden="true"><i/><i/><i/><i/><i/></div>
   </section>
   <section aria-label={t('updates')} className="discovery">

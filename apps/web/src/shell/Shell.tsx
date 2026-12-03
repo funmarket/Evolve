@@ -45,7 +45,7 @@ export function Shell() {
  </div></header>
  <main className="content" dir={dir.content}>
   <Routes>
-   <Route path="/" element={<Home t={t}/>}/><Route path="/telegram" element={<Home t={t}/>}/>
+   <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)}/>}/>
    <Route path="/explore" element={empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
    <Route path="/profile" element={empty('profile','emptyProfile')}/>

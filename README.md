@@ -30,3 +30,6 @@ The private-draft server types, repository, SQL migration and isolated database 
 
 ## Web sign-in and private drafts
 With approved EVOLVE development configuration, run `npm run dev` and `npm run dev:api` separately. See [web auth and preview](docs/web-auth-preview.md). The app still starts as a shell without configured auth/API. Nothing in this app writes drafts or users to GitHub.
+
+## Production release tracking
+See the [EVOLVE release plan](docs/release-plan.md) for the original master checklist, scope boundaries and verified status. The public development URL is not a production release.
