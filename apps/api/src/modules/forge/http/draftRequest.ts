@@ -1,10 +1,11 @@
+import {parseRevision, readObjectives, readTeam} from '../domain/projectLifecycle.ts';
 import { isDraftId, normalizeDraftFields, type DraftCursor } from '../domain/privateDraft.ts';
 
 const MAX_REQUEST_BYTES = 8192;
 export type InputError = { status: 400 | 413 | 415; code: string };
 function error(status: InputError['status'], code: string): InputError { return { status, code }; }
 
-export async function readDraftInput(request: Request, update: boolean) {
+export async function readProjectJson(request: Request) {
   if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
     return { error: error(415, 'unsupported_media_type') } as const;
   }
@@ -35,17 +36,23 @@ export async function readDraftInput(request: Request, update: boolean) {
   }
 
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: error(400, 'invalid_input') } as const;
-  const values = raw as Record<string, unknown>;
-  const allowed = update ? ['title', 'summary', 'expectedRevision'] : ['title', 'summary'];
-  if (Object.keys(values).some(key => !allowed.includes(key))) return { error: error(400, 'invalid_input') } as const;
-  const fields = normalizeDraftFields(values.title, values.summary === undefined ? null : values.summary);
-  if (!fields) return { error: error(400, 'invalid_input') } as const;
-  if (!update) return { fields, expectedRevision: null } as const;
-  const revision = values.expectedRevision;
-  if (typeof revision !== 'number' || !Number.isInteger(revision) || revision < 1 || revision >= 2147483647) {
-    return { error: error(400, 'invalid_revision') } as const;
-  }
-  return { fields, expectedRevision: revision } as const;
+  return {values:raw as Record<string,unknown>};
+}
+
+export async function readDraftInput(request:Request,update:boolean) {
+  const result=await readProjectJson(request);
+  if (!result.values) return {error:result.error??error(400,'invalid_input')} as const;
+  const values=result.values;
+  const allowed=['title','summary','objectives','team',...(update?['expectedRevision']:[])];
+  if (Object.keys(values).some(key=>!allowed.includes(key))) return {error:error(400,'invalid_input')} as const;
+  const base=normalizeDraftFields(values.title,values.summary===undefined?null:values.summary);
+  const objectives=readObjectives(values.objectives), team=readTeam(values.team);
+  if (!base || objectives===null || team===null) return {error:error(400,'invalid_input')} as const;
+  const fields={...base,objectives,team};
+  if (!update) return {fields,expectedRevision:null};
+  const expectedRevision=parseRevision(values.expectedRevision);
+  if (expectedRevision===null) return {error:error(400,'invalid_revision')} as const;
+  return {fields,expectedRevision};
 }
 
 export function encodeDraftCursor(cursor: DraftCursor) {

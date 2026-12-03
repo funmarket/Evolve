@@ -49,6 +49,7 @@ export function openDatabase(connectionString: string) {
       await db.transaction(async tx => {
         await tx.query('SELECT id FROM forge.projects LIMIT 0');
         await tx.query('SELECT id FROM identity.accounts LIMIT 0');
+        await tx.query('SELECT revision FROM forge.project_versions LIMIT 0');
       });
     },
     close: () => pool.end(),

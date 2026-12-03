@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { LockKeyhole, Plus } from 'lucide-react';
 import type { Locale } from '../../localization/locales.ts';
 import { draftApi, DraftApiError, type Draft } from './draftApi.ts';
+import {forgeCopy} from './forgeCopy.ts';
 import { draftCopy } from './draftCopy.ts';
 import { supabase } from '../../auth/supabase.ts';
 
 export function DraftList({ locale,userId }:{ locale:Locale; userId:string }) {
-  const c = draftCopy(locale);
+  const c = draftCopy(locale), forge=forgeCopy(locale);
   const [items,setItems] = useState<Draft[]>([]);
   const [cursor,setCursor] = useState<string|null>(null);
   const [loading,setLoading] = useState(true);
@@ -50,7 +51,7 @@ export function DraftList({ locale,userId }:{ locale:Locale; userId:string }) {
     {!loading && !error && items.length===0 && <p>{c.empty}</p>}
     {error!=='expired' && items.length>0 && <ul className="draft-items">{items.map(draft=>
       <li key={draft.id}><Link to={'/drafts/'+draft.id}><LockKeyhole size={16} aria-hidden/>
-        <span dir="auto">{draft.title}</span>
+        <span dir="auto">{draft.title} <small>· {forge[draft.state]}</small></span>
         <time dateTime={draft.updatedAt}>{new Date(draft.updatedAt).toLocaleDateString(locale)}</time>
       </Link></li>,
     )}</ul>}

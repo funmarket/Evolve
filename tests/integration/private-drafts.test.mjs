@@ -13,12 +13,12 @@ let handle;
 const migration=new URL('../../packages/database/migrations/0001_identity_forge.sql',import.meta.url);
 before(async()=>{
  await db.exec(await readFile(migration,'utf8'));
- await db.exec('CREATE ROLE evolve_test_runtime NOLOGIN');
- await db.exec('GRANT USAGE ON SCHEMA forge TO evolve_test_runtime');
- await db.exec('GRANT SELECT, INSERT, UPDATE ON forge.projects TO evolve_test_runtime');
+ for (const name of ['0002_supabase_runtime.sql','0003_forge_lifecycle.sql']) {
+  await db.exec(await readFile(new URL('../../packages/database/migrations/'+name,import.meta.url),'utf8'));
+ }
  for(const id of [A,B])await db.query('INSERT INTO identity.accounts(id) VALUES ($1)',[id]);
  const runtime={transaction:fn=>db.transaction(async tx=>{
-  await tx.exec('SET LOCAL ROLE evolve_test_runtime');
+  await tx.exec('SET LOCAL ROLE evolve_runtime');
   return fn(tx);
  })};
  const repo=makePgDraftRepository(runtime);
@@ -92,11 +92,11 @@ test('bounds pagination and does not expose a foreign or malformed cursor as dat
 });
 test('runtime role without transaction-local actor cannot find or insert projects',async()=>{
  await db.transaction(async tx=>{
-  await tx.exec('SET LOCAL ROLE evolve_test_runtime');
+  await tx.exec('SET LOCAL ROLE evolve_runtime');
   assert.deepEqual((await tx.query('SELECT id FROM forge.projects')).rows,[]);
  });
  await assert.rejects(db.transaction(async tx=>{
-  await tx.exec('SET LOCAL ROLE evolve_test_runtime');
+  await tx.exec('SET LOCAL ROLE evolve_runtime');
   await tx.query("INSERT INTO forge.projects(id,owner_account_id,title) VALUES ($1,$2,'No actor')",['44444444-4444-4444-8444-444444444444',A]);
  }), /row-level security/i);
 });
@@ -105,4 +105,64 @@ test('oversized and non-JSON requests fail without trying to save',async()=>{
  assert.equal(oversize.status,413);
  const bad=await handle(req('POST','/projects','a',{title:'x'},{'Content-Type':'text/plain'}));
  assert.equal(bad.status,415);
+});
+
+test('Forge preserves private versions across objectives, placeholders, closure and archive',async()=>{
+ const initial=await make('Unpublished');
+ const path='/projects/'+initial.id;
+ const materials={title:'Unpublished next',summary:null,objectives:[{label:'Validate demand',done:false}],team:[{name:'Design lead',role:'Design'}],expectedRevision:1};
+ const edited=await handle(req('PATCH',path,'a',materials));assert.equal(edited.status,200);
+ assert.deepEqual((await edited.json()).data.objectives,materials.objectives);
+ const closed=await handle(req('POST',path+'/lifecycle','a',{action:'close',reason:'withdrawn',expectedRevision:2}));
+ assert.equal(closed.status,200);assert.equal((await closed.json()).data.closeReason,'withdrawn');
+ const read=await handle(req('GET',path,'a'));assert.equal((await read.json()).data.state,'closed');
+ assert.equal((await handle(req('PATCH',path,'a',{title:'Invalid',expectedRevision:3}))).status,409);
+ const archived=await handle(req('POST',path+'/lifecycle','a',{action:'archive',expectedRevision:3}));
+ assert.equal(archived.status,200);assert.equal((await archived.json()).data.closeReason,'withdrawn');
+ const history=await handle(req('GET',path+'/versions','a'));
+ assert.equal(history.status,200);assert.equal(history.headers.get('Cache-Control'),'private, no-store');
+ assert.deepEqual((await history.json()).data.items.map(x=>[x.revision,x.state,x.title]),[[4,'archived','Unpublished next'],[3,'closed','Unpublished next'],[2,'draft','Unpublished next'],[1,'draft','Unpublished']]);
+ assert.equal((await handle(req('GET',path+'/versions','b'))).status,404);
+ assert.equal((await handle(req('POST',path+'/lifecycle','b',{action:'archive',expectedRevision:4}))).status,404);
+ assert.equal((await handle(req('GET',path+'/versions'))).status,401);
+});
+
+test('version storage has no owner or other-account direct write privilege',async()=>{
+ const project=await make('Immutable');
+ await assert.rejects(db.transaction(async tx=>{
+  await tx.exec('SET LOCAL ROLE evolve_runtime');
+  await tx.query("SELECT set_config('evolve.actor_id',$1,true)",[A]);
+  await tx.query("UPDATE forge.project_versions SET title='Tampered' WHERE project_id=$1",[project.id]);
+ }), /permission denied/i);
+ await db.transaction(async tx=>{
+  await tx.exec('SET LOCAL ROLE evolve_runtime');
+  await tx.query("SELECT set_config('evolve.actor_id',$1,true)",[B]);
+  assert.deepEqual((await tx.query('SELECT revision FROM forge.project_versions WHERE project_id=$1',[project.id])).rows,[]);
+ });
+});
+
+test('concurrent transitions and bad payloads cannot alter the winning revision',async()=>{
+ const project=await make('Concurrency');const path='/projects/'+project.id;
+ const invalid=await handle(req('PATCH',path,'a',{title:'x',expectedRevision:1,team:[{name:'x',role:'y',accountId:B}]}));
+ assert.equal(invalid.status,400);
+ const race=await Promise.all([
+  handle(req('POST',path+'/lifecycle','a',{action:'close',reason:'unsuccessful',expectedRevision:1})),
+  handle(req('POST',path+'/lifecycle','a',{action:'archive',expectedRevision:1})),
+ ]);
+ assert.deepEqual(race.map(x=>x.status).sort(),[200,409]);
+ const history=await handle(req('GET',path+'/versions?before=2','a'));
+ assert.deepEqual((await history.json()).data.items.map(item=>item.revision),[1]);
+ assert.equal((await handle(req('GET',path+'/versions?before=2&before=3','a'))).status,400);
+});
+
+test('Forge migration backfills only the actual current legacy revision',async()=>{
+ const legacy=new PGlite();
+ try {
+  for(const name of ['0001_identity_forge.sql','0002_supabase_runtime.sql'])
+   await legacy.exec(await readFile(new URL('../../packages/database/migrations/'+name,import.meta.url),'utf8'));
+  await legacy.query('INSERT INTO identity.accounts(id) VALUES ($1)',[A]);
+  await legacy.query("INSERT INTO forge.projects(id,owner_account_id,title,revision) VALUES ($1,$2,'Actual revision only',7)",[B,A]);
+  await legacy.exec(await readFile(new URL('../../packages/database/migrations/0003_forge_lifecycle.sql',import.meta.url),'utf8'));
+  assert.deepEqual((await legacy.query('SELECT revision,title FROM forge.project_versions WHERE project_id=$1',[B])).rows,[{revision:7,title:'Actual revision only'}]);
+ } finally {await legacy.close();}
 });

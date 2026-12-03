@@ -1,15 +1,24 @@
 import { apiOrigin, supabase } from '../../auth/supabase.ts';
 
+export const closeReasons=['copied','abandoned','unsuccessful','withdrawn'] as const;
+export type CloseReason=typeof closeReasons[number];
+export type Objective={label:string;done:boolean};
+export type TeamPlaceholder={name:string;role:string};
+export type Transition={action:'close';reason:CloseReason}|{action:'archive'};
+
 export interface Draft {
   id: string;
   title: string;
   summary: string | null;
   revision: number;
-  state: 'draft';
+  state: 'draft'|'closed'|'archived';
+  closeReason:CloseReason|null;
+  objectives:Objective[];
+  team:TeamPlaceholder[];
   createdAt: string;
   updatedAt: string;
 }
-export type DraftInput = Pick<Draft, 'title' | 'summary'>;
+export type DraftInput = Pick<Draft, 'title'|'summary'|'objectives'|'team'>;
 export type DraftPage = { items: Draft[]; nextCursor: string | null };
 
 export class DraftApiError extends Error {
@@ -46,6 +55,12 @@ export const draftApi = {
     request<Draft>('/'+encodeURIComponent(id), userId, { signal }),
   create: (input: DraftInput, userId: string, signal: AbortSignal) =>
     request<Draft>('', userId, { method: 'POST', body: JSON.stringify(input), signal }),
+  versions: (id:string,userId:string,before:number|null,signal:AbortSignal) =>
+    request<{items:Draft[];nextBefore:number|null}>('/'+encodeURIComponent(id)+'/versions'+(before?'?before='+before:''),userId,{signal}),
+  transition: (draft:Draft,action:Transition,userId:string,signal:AbortSignal) =>
+    request<Draft>('/'+encodeURIComponent(draft.id)+'/lifecycle',userId,{
+      method:'POST',body:JSON.stringify({...action,expectedRevision:draft.revision}),signal,
+    }),
   save: (draft: Draft, input: DraftInput, userId: string, signal: AbortSignal) =>
     request<Draft>('/'+encodeURIComponent(draft.id), userId, {
       method: 'PATCH',

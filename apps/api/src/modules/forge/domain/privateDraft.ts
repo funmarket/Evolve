@@ -1,7 +1,11 @@
-export type DraftFields = Readonly<{ title: string; summary: string | null }>;
+import type {CloseReason, ForgeState, Objective, TeamPlaceholder} from './projectLifecycle.ts';
+export type DraftFields = Readonly<{ title: string; summary: string | null; objectives?: Objective[]; team?: TeamPlaceholder[] }>;
 export type PrivateDraft = Readonly<DraftFields & {
   id: string;
-  state: 'draft';
+  state: ForgeState;
+  closeReason: CloseReason|null;
+  objectives: Objective[];
+  team: TeamPlaceholder[];
   revision: number;
   createdAt: string;
   updatedAt: string;

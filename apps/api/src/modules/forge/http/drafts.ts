@@ -1,7 +1,8 @@
+import {parseLifecycle, parseRevision} from '../domain/projectLifecycle.ts';
 import type { ResolveVerifiedActor } from '../../identity/verifiedActor.ts';
-import type { DraftService } from '../application/privateDrafts.ts';
+import type { SaveDraftResult, DraftService } from '../application/privateDrafts.ts';
 import { isDraftId } from '../domain/privateDraft.ts';
-import { encodeDraftCursor, readDraftInput, readDraftListQuery } from './draftRequest.ts';
+import { encodeDraftCursor, readDraftInput, readDraftListQuery, readProjectJson } from './draftRequest.ts';
 
 function respond(status: number, body: unknown, headers: Record<string, string> = {}) {
   return Response.json(body, {
@@ -13,17 +14,43 @@ function fail(status: number, code: string, headers?: Record<string, string>) {
   return respond(status, { error: { code } }, headers);
 }
 
+function mutation(result:SaveDraftResult) {
+  if (result.kind==='missing') return fail(404,'not_found');
+  if (result.kind==='conflict') return fail(409,'stale_revision');
+  if (result.kind==='read_only') return fail(409,'read_only');
+  return respond(200,{data:result.draft});
+}
+
 export function makeDraftHandler(service: DraftService, resolveActor: ResolveVerifiedActor) {
   return async (request: Request): Promise<Response> => {
     try {
       const url = new URL(request.url);
       const collection = url.pathname === '/api/v1/projects';
       const prefix = '/api/v1/projects/';
-      const id = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : null;
-      if (!collection && !isDraftId(id)) return fail(404, 'not_found');
+      const tail = url.pathname.startsWith(prefix)?url.pathname.slice(prefix.length).split('/'):[];
+      const [id, subresource] = tail;
+      if (!collection && (!isDraftId(id) || tail.length>2 || (tail.length>1 && subresource!=='versions' && subresource!=='lifecycle'))) return fail(404, 'not_found');
 
       const actor = await resolveActor(request);
       if (!actor) return fail(401, 'authentication_required');
+
+      if (subresource==='versions') {
+        if (request.method!=='GET') return fail(405,'method_not_allowed',{Allow:'GET'});
+        const after=url.searchParams.get('before');
+        if ([...url.searchParams.keys()].some(k=>k!=='before') || url.searchParams.getAll('before').length>1 ||
+            (after!==null && (!/^[1-9][0-9]{0,9}$/.test(after) || parseRevision(Number(after))===null))) return fail(400,'invalid_query');
+        const result=await service.listVersions(actor,id,after===null?null:Number(after));
+        return result?respond(200,{data:result}):fail(404,'not_found');
+      }
+      if (subresource==='lifecycle') {
+        if (request.method!=='POST') return fail(405,'method_not_allowed',{Allow:'POST'});
+        const input=await readProjectJson(request);
+        if ('error' in input && input.error) return fail(input.error.status,input.error.code);
+        if (!input.values) return fail(400,'invalid_input');
+        const act=parseLifecycle(input.values), revision=parseRevision(input.values.expectedRevision);
+        if (!act || revision===null) return fail(400,'invalid_lifecycle');
+        return mutation(await service.transition(actor,id,revision,act));
+      }
 
       switch (request.method) {
         case 'GET': {
@@ -54,9 +81,7 @@ export function makeDraftHandler(service: DraftService, resolveActor: ResolveVer
           if ('error' in input && input.error) return fail(input.error.status, input.error.code);
           if (input.expectedRevision === null) return fail(400, 'invalid_revision');
           const result = await service.save(actor, id as string, input.expectedRevision, input.fields);
-          if (result.kind === 'missing') return fail(404, 'not_found');
-          if (result.kind === 'conflict') return fail(409, 'stale_revision');
-          return respond(200, { data: result.draft });
+          return mutation(result);
         }
 
         default:
