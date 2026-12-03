@@ -77,7 +77,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Finalize domain ownership | Partial: Forge/Identity owners; broader capability map open |
 | Define database model and relationships | Partial: schema and migrations for Identity and Forge only |
 | Define API contracts and authorization | Partial: private draft API, bearer verification and RLS |
-| Define Global Media rules | Open: canonical bytes, ACLs, quarantine and lifecycle |
+| Define Global Media rules | Partial: [Global Media](global-media.md) has local Passport lifecycle and private R2 adapter; linked account requires R2 checkout, live storage tests and upload gate remain open |
 | Define financial and blockchain boundaries | Partial: web Solana direction, Telegram restriction and mainnet gates |
 | Define internal AI workflows | Partial: [authenticated Cloudflare adapter](internal-ai.md) with all four synthetic hosted operations and privacy denials verified; no user workflow, downstream matching or moderation enabled |
 | Define integration and acceptance tests | Partial: private-draft and shell checks; broader acceptance open |
@@ -91,7 +91,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Establish architecture enforcement and CI | Partial: CI typechecks/tests/builds; architecture gates incomplete |
 | Configure isolated infrastructure | Partial: isolated development web/API/database; release readiness open |
 | Implement shared Web/Telegram identity | Open: verified Telegram init data and explicit linking |
-| Implement application shell and media foundations | Partial: app shell implemented; media foundation open |
+| Implement application shell and media foundations | Partial: app shell implemented; Global Media candidate verified locally, actual R2 verification pending |
 
 ## Stage 5 — Feature implementation
 
@@ -112,3 +112,5 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Validate opportunity matching | Open: no live matching cohort evidence |
 | Measure retention and successful collaborations | Open: reliable metrics need live cohorts |
 | Prepare Android and iOS releases | Open: no production native builds |
+
+Current delivery order: Global Media → Organizations → Permissioned Discovery → Gateway & Scout. Do not enable uploads or mark Global Media complete with local test evidence only.

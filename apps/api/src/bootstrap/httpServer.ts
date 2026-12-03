@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 
-const maximumBody = 8192;
+const defaultMaximumBody = 8192;
 type Handler = (request: Request) => Promise<Response>;
 
 function json(response: ServerResponse, status: number, code: string) {
@@ -8,7 +8,7 @@ function json(response: ServerResponse, status: number, code: string) {
   response.end(JSON.stringify({ error: { code } }));
 }
 
-async function readBody(request: IncomingMessage): Promise<Buffer | undefined | false> {
+async function readBody(request: IncomingMessage, maximumBody: number): Promise<Buffer | undefined | false> {
   if (request.method !== 'POST' && request.method !== 'PATCH') return undefined;
   if (Number(request.headers['content-length']) > maximumBody) return false;
   let bytes = 0;
@@ -22,14 +22,16 @@ async function readBody(request: IncomingMessage): Promise<Buffer | undefined | 
   return Buffer.concat(chunks);
 }
 
-export function makeHttpServer(origin: string, handler: Handler) {
+export function makeHttpServer(origin: string, handler: Handler, options: {
+  avatarUploadMax?:number;
+}={}) {
   return createServer({ requestTimeout: 15_000, headersTimeout: 10_000, maxHeaderSize: 16_384 }, async (request, response) => {
     try {
       if (request.headers.origin && request.headers.origin !== origin) return json(response, 403, 'origin_denied');
       response.setHeader('Vary', 'Origin');
       if (request.headers.origin === origin) response.setHeader('Access-Control-Allow-Origin', origin);
       if (request.method === 'OPTIONS') {
-        response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+        response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
         response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
         response.writeHead(204);
         response.end();
@@ -42,7 +44,10 @@ export function makeHttpServer(origin: string, handler: Handler) {
         response.end('{"ok":true}');
         return;
       }
-      const body = await readBody(request);
+      const isAvatar=path==='/api/v1/passport/avatar'&&request.method==='POST';
+      if(isAvatar&&!request.headers.authorization){request.resume();return json(response,401,'authentication_required');}
+      if(isAvatar&&!options.avatarUploadMax){request.resume();return json(response,503,'media_requires_verified_provider');}
+      const body = await readBody(request,isAvatar?(options.avatarUploadMax??defaultMaximumBody):defaultMaximumBody);
       if (body === false) {
         request.resume();
         return json(response, 413, 'body_too_large');
@@ -57,7 +62,7 @@ export function makeHttpServer(origin: string, handler: Handler) {
       }));
       result.headers.forEach((value, name) => response.setHeader(name, value));
       response.statusCode = result.status;
-      response.end(await result.text());
+      response.end(result.body?Buffer.from(await result.arrayBuffer()):undefined);
     } catch {
       if (!response.headersSent) json(response, 500, 'internal_error');
       else response.end();

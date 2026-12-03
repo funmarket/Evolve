@@ -14,3 +14,4 @@
 .draft-form .passport-check{display:flex;align-items:center;gap:.55rem}
 .draft-form .passport-check input{inline-size:auto;margin:0}
 .draft-form select{display:block;max-inline-size:100%;margin-block-start:.35rem}
+.passport-avatar{display:block;object-fit:cover;border-radius:50%;margin-block:.6rem}

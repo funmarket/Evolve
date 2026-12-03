@@ -1,3 +1,10 @@
+import {makeAvatarHandler} from '../modules/media/http/avatar.ts';
+import {makeAvatarMedia} from '../modules/media/application/avatarMedia.ts';
+import {makePgMediaRepository} from '../modules/media/infrastructure/pgMedia.ts';
+import {makeR2Storage} from '../modules/media/infrastructure/r2.ts';
+import {processAvatar} from '../modules/media/infrastructure/processing.ts';
+import {MAX_AVATAR_BYTES} from '../modules/media/domain/policy.ts';
+import {makePassportAvatarReferences} from '../modules/passport/infrastructure/avatarReferences.ts';
 import {lockShareTransition} from '../modules/lock/infrastructure/lockShareTransition.ts';
 import {makeFundingHandler} from '../modules/gateway/http/funding.ts';
 import {makeFundingInquiries} from '../modules/gateway/infrastructure/fundingInquiries.ts';
@@ -53,20 +60,39 @@ async function start() {
     if(passportEnabled)await database.verifyPassportRuntime();
     const passportHandler=makePassportHandler(passportEnabled?makePassportService(makePgPassportRepository(database.db),draftService.get):null,resolveActor);
     const fundingHandler=makeFundingHandler(passportEnabled&&signer?makeFundingInquiries(database.db,lockShareTransition):null,resolveActor);
+    // The operator may enable this only after the actual private R2 provider is verified.
+    const mediaEnabled=passportEnabled&&process.env.EVOLVE_MEDIA_R2_VERIFIED==='true'&&process.env.EVOLVE_MEDIA_ENABLED==='true';
+    if(mediaEnabled)await database.verifyMediaRuntime();
+    const media=mediaEnabled?makeAvatarMedia(makePgMediaRepository(database.db,makePassportAvatarReferences()),makeR2Storage({
+      accountId:required('EVOLVE_R2_ACCOUNT_ID'),bucket:required('EVOLVE_R2_BUCKET'),
+      accessKeyId:required('EVOLVE_R2_ACCESS_KEY_ID'),secretAccessKey:required('EVOLVE_R2_SECRET_ACCESS_KEY'),
+    }),processAvatar):null;
+    const avatarHandler=makeAvatarHandler(media,resolveActor);
+    let sweep:ReturnType<typeof setInterval>|undefined;
+    let sweeping:Promise<unknown>|undefined;
+    if(media) {
+      sweep=setInterval(()=>{
+        if(!sweeping)sweeping=media.reconcile().catch(()=>{console.error('Media reconciliation failed');})
+          .finally(()=>{sweeping=undefined;});
+      },60_000);
+      sweep.unref();
+    }
+    const close=async()=>{if(sweep)clearInterval(sweep);await sweeping;await database.close();};
     const server = makeHttpServer(origin.origin, request=>{
       const path=new URL(request.url).pathname;
+      if(path==='/api/v1/passport/avatar'||path.startsWith('/api/v1/passport/avatar/'))return avatarHandler(request);
       if(path==='/api/v1/funding-inquiries')return fundingHandler(request);
       if(path.startsWith('/api/v1/origin/'))return originHandler(request);
       if(path==='/api/v1/passport'||path.startsWith('/api/v1/passport/'))return passportHandler(request);
       return draftHandler(request);
-    });
+    },{avatarUploadMax:media?MAX_AVATAR_BYTES:undefined});
     server.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log('EVOLVE private API listening on port '+port));
     server.once('error', () => {
       console.error('EVOLVE could not start its HTTP server');
-      void database.close().finally(() => { process.exitCode = 1; });
+      void close().finally(() => { process.exitCode = 1; });
     });
     for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-      process.once(signal, () => server.close(() => { void database.close(); }));
+      process.once(signal, () => server.close(() => { void close(); }));
     }
   } catch (error) {
     await database.close();
