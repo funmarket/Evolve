@@ -21,3 +21,7 @@ Use case: authorize actor → validate draft fields → call Forge application s
 Run `npm ci` and `npm run check` from the repository root. `npm test` includes tests across the adapter, repository and an isolated PGlite PostgreSQL instance. Integration tests supply two explicitly labeled, test-only actors and a non-privileged database role. They check create/save/reopen, other-account and guest denials, body spoofing, stale revisions, pagination, missing DB context and input limits. They do not test email delivery, hosted PostgreSQL grants, sign-in cookies/tokens, browser editor or live Telegram behavior.
 
 Next: approve a web auth provider and deployment roles, implement the verified actor adapter, then connect the visible draft flow through that adapter and verify real browser reloads for two authenticated users. Identity links, provider configuration and hosted migrations require separate explicit review.
+
+## Follow-on: web email sign-in and editor
+
+The authentication/runtime and browser editor are wired in the following slice. See [web auth and preview](web-auth-preview.md) for schema ordering, environment boundaries and hosted acceptance. The original provider-independent tests above remain useful, but runtime login is not enabled without environment configuration.

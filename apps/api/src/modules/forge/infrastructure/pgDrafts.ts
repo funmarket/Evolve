@@ -2,12 +2,7 @@ import type { VerifiedActor } from '../../identity/verifiedActor.ts';
 import type { DraftRepository, SaveDraftResult } from '../application/privateDrafts.ts';
 import type { DraftCursor, DraftFields, PrivateDraft } from '../domain/privateDraft.ts';
 
-export interface DraftTransaction {
-  query<R>(sql: string, values?: unknown[]): Promise<{ rows: R[] }>;
-}
-export interface DraftDatabase {
-  transaction<T>(operation: (transaction: DraftTransaction) => Promise<T>): Promise<T>;
-}
+import type { DatabaseTransaction, TransactionalDatabase } from '../../../database/transaction.ts';
 
 type DraftRow = {
   id: string;
@@ -31,8 +26,8 @@ function toDraft(row: DraftRow): PrivateDraft {
   };
 }
 
-export function makePgDraftRepository(db: DraftDatabase): DraftRepository {
-  function asActor<T>(actor: VerifiedActor, action: (tx: DraftTransaction) => Promise<T>) {
+export function makePgDraftRepository(db: TransactionalDatabase): DraftRepository {
+  function asActor<T>(actor: VerifiedActor, action: (tx: DatabaseTransaction) => Promise<T>) {
     return db.transaction(async (tx) => {
       await tx.query("SELECT set_config('evolve.actor_id', $1, true)", [actor.accountId]);
       return action(tx);

@@ -1,0 +1,18 @@
+const key = 'evolve.auth.return';
+
+export function safeDraftReturn(path: unknown): string {
+  return typeof path === 'string' && /^\/drafts(?:\/(?:new|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}))?$/i.test(path)
+    ? path : '/drafts';
+}
+
+export function rememberDraftReturn(path: unknown) {
+  try { localStorage.setItem(key, safeDraftReturn(path)); } catch { /* falls back to the draft list */ }
+}
+
+export function takeDraftReturn() {
+  try {
+    const value = localStorage.getItem(key);
+    localStorage.removeItem(key);
+    return safeDraftReturn(value);
+  } catch { return '/drafts'; }
+}

@@ -11,12 +11,21 @@ import {GigsPage} from '../features/gigs/GigsPage.tsx';
 import {NotificationsPage} from '../features/notifications/NotificationsPage.tsx';
 import {useScrollNavigation} from './useScrollNavigation.ts';
 import {primaryNavigation,notificationPath} from './navigation.ts';
+import {useWebSession} from '../auth/useWebSession.ts';
+import {supabase} from '../auth/supabase.ts';
+import {DraftRoute} from '../features/drafts/DraftRoutes.tsx';
+import {DraftSignIn} from '../features/drafts/DraftSignIn.tsx';
+import {draftCopy} from '../features/drafts/draftCopy.ts';
+import '../features/drafts/draftStyles.css';
 
 const navIcons={home:House,explore:Compass,gigs:BriefcaseBusiness,inbox:MessageCircle};
 
 
 export function Shell() {
  const {preferences,setPreferences}=usePreferences();
+ const webSession=useWebSession();
+ const signedIn=webSession.state==='signedIn';
+ const authCopy=draftCopy(preferences.locale);
  const [panel,setPanel]=useState<'drawer'|'sheet'|null>(null);
  const trigger=useRef<HTMLButtonElement|null>(null);
  const loc=useLocation();
@@ -40,6 +49,10 @@ export function Shell() {
    <Route path="/explore" element={empty('explore','subtitle')}/><Route path="/messages" element={empty('inbox','emptyInbox')}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t}/>}/>
    <Route path="/profile" element={empty('profile','emptyProfile')}/>
+   <Route path="/signin" element={<DraftSignIn locale={preferences.locale} webSession={webSession}/>}/>
+   <Route path="/drafts" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="list"/>}/>
+   <Route path="/drafts/new" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="new"/>}/>
+   <Route path="/drafts/:id" element={<DraftRoute locale={preferences.locale} webSession={webSession} view="edit"/>}/>
    <Route path="/settings" element={<Settings t={t} preferences={preferences} update={setPreferences}/>}/>
    <Route path="*" element={<section className="empty-page"><h1>{t('notFound')}</h1><Link to="/">{t('back')}</Link></section>}/>
   </Routes>
@@ -55,8 +68,14 @@ export function Shell() {
  {panel==='drawer'&&<Overlay kind="drawer" title={t('account')} closeLabel={t('close')} onClose={close}>
    <div className="drawer-identity"><span className="avatar"><UserRound size={19} aria-hidden/></span><div><strong>EVOLVE</strong><p>{t('guest')}</p></div></div>
    <Link className="drawer-row" data-tone="teal" to="/profile" onClick={close}><UserRound size={21} aria-hidden/>{t('profile')}<ArrowUpRight size={15} aria-hidden/></Link>
+   {supabase && (signedIn
+    ? <Link className="drawer-row" data-tone="blue" to="/drafts" onClick={close}><BriefcaseBusiness size={21} aria-hidden/>{authCopy.drafts}<ArrowUpRight size={15} aria-hidden/></Link>
+    : <Link className="drawer-row" data-tone="blue" to="/signin" onClick={close}><UserRound size={21} aria-hidden/>{authCopy.signIn}<ArrowUpRight size={15} aria-hidden/></Link>)}
    <Link className="drawer-row" data-tone="violet" to="/settings" onClick={close}><Settings2 size={21} aria-hidden/>{t('settings')}<ArrowUpRight size={15} aria-hidden/></Link>
+   {signedIn && <Link className="drawer-row" to="/" onClick={()=>{close();void supabase?.auth.signOut({scope:'local'});}}><ArrowUpRight size={21} aria-hidden/>{authCopy.signOut}</Link>}
  </Overlay>}
- {panel==='sheet'&&<Overlay kind="sheet" title={t('create')} closeLabel={t('close')} onClose={close}><p dir={dir.content} className="sheet-note">{t('emptyCreate')}</p></Overlay>}
+ {panel==='sheet' &&<Overlay kind="sheet" title={t('create')} closeLabel={t('close')} onClose={close}><p dir={dir.content} className="sheet-note">{supabase ? authCopy.privateNote : t('emptyCreate')}</p>
+  {supabase && <Link className="ui-pill" data-tone="violet" to={signedIn?'/drafts/new':'/signin'}
+    state={signedIn?undefined:{next:'/drafts/new'}} onClick={close}><Plus size={18} aria-hidden/>{signedIn?authCopy.newDraft:authCopy.signIn}</Link>}</Overlay>}
  </>;
 }

@@ -27,3 +27,6 @@ Action icon tones stay distinct across themes; new options **Pillars Dark** and 
 
 ## Private-draft API foundation
 The private-draft server types, repository, SQL migration and isolated database tests are documented in [docs/private-drafts.md](docs/private-drafts.md). This does not enable production sign-in or connect the web shell to live draft records.
+
+## Web sign-in and private drafts
+With approved EVOLVE development configuration, run `npm run dev` and `npm run dev:api` separately. See [web auth and preview](docs/web-auth-preview.md). The app still starts as a shell without configured auth/API. Nothing in this app writes drafts or users to GitHub.

@@ -1,0 +1,56 @@
+import pg from 'pg';
+import type { TransactionalDatabase } from './transaction.ts';
+const { Pool } = pg;
+
+export function openDatabase(connectionString: string) {
+  // A trusted dedicated login is supplied by the API environment, never browser config.
+  const pool = new Pool({ connectionString, max: 5, connectionTimeoutMillis: 5000, statement_timeout: 8000 });
+  pool.on('error', () => { console.error('Idle database connection failed'); });
+
+  const db: TransactionalDatabase = {
+    async transaction(operation) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query('SET LOCAL ROLE evolve_runtime');
+        const output = await operation({
+          async query<R>(sql: string, values?: unknown[]) {
+            const result = await client.query(sql, values);
+            return { rows: result.rows as R[] };
+          },
+        });
+        await client.query('COMMIT');
+        return output;
+      } catch (error) {
+        try { await client.query('ROLLBACK'); } catch { client.release(true); throw error; }
+        throw error;
+      } finally {
+        // A failed rollback must not leave a reusable connection in the pool.
+        try { client.release(); } catch { /* already destroyed above */ }
+      }
+    },
+  };
+
+  return {
+    db,
+    async verifyRuntimeRole() {
+      const { rows } = await pool.query<{
+        allowed: boolean;
+      }>(`SELECT (
+        r.rolname NOT IN ('postgres','service_role','supabase_admin') AND
+        NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreaterole AND
+        pg_has_role(r.oid, 'evolve_runtime', 'MEMBER') AND
+        NOT EXISTS (
+          SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname IN ('identity','forge') AND pg_has_role(r.oid,c.relowner,'MEMBER')
+        )
+      ) AS allowed FROM pg_roles r WHERE r.rolname=session_user`);
+      if (!rows[0]?.allowed) throw new Error('Use a dedicated restricted EVOLVE API login');
+      await db.transaction(async tx => {
+        await tx.query('SELECT id FROM forge.projects LIMIT 0');
+        await tx.query('SELECT id FROM identity.accounts LIMIT 0');
+      });
+    },
+    close: () => pool.end(),
+  };
+}
