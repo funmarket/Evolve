@@ -8,3 +8,5 @@
 .org-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-block-start:.6rem}
 .org-actions .ui-pill{min-block-size:44px}
 .org-reference{font-size:.875rem;overflow-wrap:anywhere}
+.org-panel .draft-form{grid-template-columns:minmax(0,1fr)}
+.org-panel .draft-form select{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
