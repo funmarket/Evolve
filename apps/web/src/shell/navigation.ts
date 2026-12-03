@@ -1,7 +1,7 @@
 export const primaryNavigation = [
  {id:'home',path:'/',tone:'mint'},
  {id:'explore',path:'/explore',tone:'blue'},
- {id:'create',path:null,tone:'violet'},
+ {id:'cast',path:'/cast',tone:'violet'},
  {id:'gigs',path:'/gigs',tone:'amber'},
  {id:'inbox',path:'/messages',tone:'rose'},
 ] as const;

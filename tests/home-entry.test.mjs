@@ -15,12 +15,15 @@ before(async () => {
 });
 after(async () => { await vite?.close(); });
 const render = (locale, draftsAvailable) => renderToStaticMarkup(createElement(MemoryRouter,null,
-  createElement(Home,{locale,draftsAvailable,t:key=>messages[locale][key]})));
+  createElement(Home,{locale,draftsAvailable,session:{state:'off'},companiesAvailable:false,t:key=>messages[locale][key]})));
 
 test('Home offers a private creation path and keeps discovery separate', () => {
   const html=render('en',true);
-  assert.match(html, /href="\/drafts\/new"[^>]*>.*Start a private draft/);
-  assert.match(html, /href="\/explore"[^>]*>.*Explore opportunities/);
+  assert.match(html, /href="\/drafts\/new"[^>]*aria-label="Start a private draft"|aria-label="Start a private draft"[^>]*href="\/drafts\/new"/);
+  assert.match(html, /href="\/explore"[^>]*>.*Opportunities/);
+  assert.match(html, /href="\/drafts"[^>]*>.*ORIGIN/);
+  assert.match(html,/For You/);
+  assert.doesNotMatch(html,/Ideas deserve opportunities|Alex Morgan/);
   assert.match(html, /A private draft is not published or registered as ORIGIN evidence/);
 });
 

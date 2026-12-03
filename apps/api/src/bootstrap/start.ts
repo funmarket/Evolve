@@ -1,3 +1,5 @@
+import { makePulseHandler } from '../modules/pulse/http/pulse.ts';
+import { makePgPulse } from '../modules/pulse/infrastructure/pgPulse.ts';
 import {makeDiscoveryHandler} from '../modules/discovery/http/discovery.ts';
 import {makePgDiscovery} from '../modules/discovery/infrastructure/pgDiscovery.ts';
 import {makeVerificationHandler} from '../modules/organizations/http/verification.ts';
@@ -83,6 +85,9 @@ async function start() {
     const discoveryEnabled=verificationEnabled&&process.env.EVOLVE_DISCOVERY_ENABLED==='true';
     if(discoveryEnabled)await database.verifyDiscoveryRuntime();
     const discoveryHandler=makeDiscoveryHandler(discoveryEnabled?makePgDiscovery(database.db):null,resolveActor);
+    const pulseEnabled=process.env.EVOLVE_PULSE_ENABLED==='true';
+    if(pulseEnabled)await database.verifyPulseRuntime();
+    const pulseHandler=makePulseHandler(pulseEnabled?makePgPulse(database.db):null,resolveActor);
     let sweep:ReturnType<typeof setInterval>|undefined;
     let sweeping:Promise<unknown>|undefined;
     if(media) {
@@ -95,6 +100,7 @@ async function start() {
     const close=async()=>{if(sweep)clearInterval(sweep);await sweeping;await database.close();};
     const server = makeHttpServer(origin.origin, request=>{
       const path=new URL(request.url).pathname;
+      if(path==='/api/v1/pulse'||path.startsWith('/api/v1/pulse/'))return pulseHandler(request);
       if(path.startsWith('/api/v1/discovery/'))return discoveryHandler(request);
       if(path==='/api/v1/organizations/verification'||path.startsWith('/api/v1/organizations/verification/'))return verificationHandler(request);
       if(path==='/api/v1/organizations'||path.startsWith('/api/v1/organizations/'))return organizationsHandler(request);

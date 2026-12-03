@@ -4,7 +4,8 @@ import {primaryNavigation, notificationPath} from '../apps/web/src/shell/navigat
 import {getGigsView, gigsHref} from '../apps/web/src/features/gigs/model.ts';
 import {messages} from '../apps/web/src/localization/messages.ts';
 test('primary navigation follows the five-item contract and keeps the bell separate',()=>{
- assert.deepEqual(primaryNavigation.map(x=>x.id),['home','explore','create','gigs','inbox']);
+ assert.deepEqual(primaryNavigation.map(x=>x.id),['home','explore','cast','gigs','inbox']);
+ assert.equal(primaryNavigation[2].path,'/cast');
  assert.equal(primaryNavigation[3].path,'/gigs');
  assert.equal(notificationPath,'/notifications');
  assert.ok(primaryNavigation.every(x=>x.path!==notificationPath));

@@ -62,6 +62,13 @@ export function openDatabase(connectionString: string) {
       await tx.query('SELECT id FROM passport.hiring_inquiries LIMIT 0');
       await tx.query('SELECT id FROM gateway.funding_inquiries LIMIT 0');
     }),
+    verifyPulseRuntime: () => db.transaction(async tx => {
+      await tx.query('SELECT id FROM pulse.posts LIMIT 0');
+      await tx.query('SELECT id FROM pulse.comments LIMIT 0');
+      await tx.query('SELECT post_id FROM pulse.reactions LIMIT 0');
+      await tx.query('SELECT post_id FROM pulse.bookmarks LIMIT 0');
+      await tx.query('SELECT pulse.reaction_count(NULL)');
+    }),
     verifyDiscoveryRuntime: () => db.transaction(async tx => {
       await tx.query('SELECT id FROM discovery.teasers LIMIT 0');
       await tx.query('SELECT id FROM discovery.review_teasers(NULL,NULL) LIMIT 0');

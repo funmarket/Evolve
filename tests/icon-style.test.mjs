@@ -17,7 +17,7 @@ function ratio(a,b){
 test('each primary action has a distinct icon tone, independent of dark palette',()=>{
  const colors=primaryNavigation.map(x=>getIconInk(x.tone,'dark'));
  assert.equal(new Set(colors).size,5);
- assert.equal(primaryNavigation.find(x=>x.id==='create').tone,'violet');
+ assert.equal(primaryNavigation.find(x=>x.id==='cast').tone,'violet');
 });
 test('icon tones retain at least 3:1 contrast on theme surfaces',()=>{
  for(const [theme,colors] of Object.entries(palettes)){

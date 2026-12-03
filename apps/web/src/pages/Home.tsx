@@ -1,29 +1,43 @@
-import { ArrowUpRight, BriefcaseBusiness, Layers3, LockKeyhole, Sparkles } from 'lucide-react';
+import {useState} from 'react';
+import {Building2,Compass,Fingerprint,Lightbulb,LockKeyhole,Rocket,UsersRound} from 'lucide-react';
 import {Link} from 'react-router-dom';
+import type {WebSession} from '../auth/useWebSession.ts';
 import type {Label} from '../localization/messages.ts';
 import type {Locale} from '../localization/locales.ts';
+import {socialCopy} from '../localization/socialCopy.ts';
+import {Pulse} from '../features/pulse/Pulse.tsx';
 import {homeJourneyCopy} from './homeJourneyCopy.ts';
-import './homeJourney.css';
+import './daily.css';
 
-type Props={t:(k:Label)=>string; locale:Locale; draftsAvailable:boolean};
-export function Home({t,locale,draftsAvailable}:Props) {
- const journey=homeJourneyCopy[locale];
- return <>
-  <section className="hero">
-   <div className="hero-copy"><p className="eyebrow">{t('tag')}</p><h1>{t('title')}</h1>
-   <p>{journey.intro}</p>
-   <div className="home-journey-actions">
-    {draftsAvailable && <Link className="ui-pill" data-tone="mint" to="/drafts/new"><LockKeyhole size={17} aria-hidden/>{journey.action}</Link>}
-    <Link className="ui-pill" data-tone="blue" to="/explore">{t('browse')}<ArrowUpRight size={17} aria-hidden/></Link>
+type Props={t:(k:Label)=>string; locale:Locale; draftsAvailable:boolean; companiesAvailable:boolean; session:WebSession};
+export function Home({t,locale,draftsAvailable,companiesAvailable,session}:Props) {
+ const [view,setView]=useState<'forYou'|'following'|'communities'>('forYou');
+ const journey=homeJourneyCopy[locale],c=socialCopy(locale);
+ return <div className="daily-page">
+  <header className="daily-banner" data-tone="mint">
+   <div className="daily-banner-lead"><span className="daily-glyph"><Lightbulb size={23} aria-hidden/></span><div>
+    <h1>{c.creation}</h1><p>{c.creationIntro}</p>
+   </div></div>
+   {draftsAvailable&&<div className="daily-actions">
+    <Link className="ui-pill" data-tone="mint" to="/drafts/new" aria-label={journey.action}><LockKeyhole size={17} aria-hidden/>{t('create')}</Link>
+    <Link className="ui-pill" data-tone="violet" to="/drafts" aria-describedby="private-creation-note"><Fingerprint size={18} aria-hidden/>ORIGIN</Link>
+   </div>}
+   <p id="private-creation-note" className="daily-note">{draftsAvailable?journey.privateNote:journey.unavailable}</p>
+  </header>
+  <div className="daily-shortcuts">
+   <div data-tone="violet"><UsersRound size={20} aria-hidden/><strong>{c.worlds}</strong><small>{c.notLive}</small></div>
+   {companiesAvailable?<Link data-tone="blue" to={session.state==='signedIn'?'/organizations':'/signin'} state={session.state==='signedIn'?undefined:{next:'/organizations'}}><Building2 size={20} aria-hidden/><strong>{c.companies}</strong></Link>
+    :<div data-tone="blue"><Building2 size={20} aria-hidden/><strong>{c.companies}</strong><small>{c.notLive}</small></div>}
+   <div data-tone="mint"><Rocket size={20} aria-hidden/><strong>{c.launches}</strong><small>{c.notLive}</small></div>
+   <Link data-tone="amber" to="/explore"><Compass size={20} aria-hidden/><strong>{c.opportunities}</strong></Link>
+  </div>
+  <section className="daily-panel" aria-label={t('updates')}>
+   <div className="daily-switch">
+    {(['forYou','following','communities'] as const).map(key=><button key={key} type="button" aria-pressed={view===key} onClick={()=>setView(key)}>{c[key]}</button>)}
    </div>
-   <p className="home-journey-note">{draftsAvailable?journey.privateNote:journey.unavailable}</p></div>
-   <div className="orbit" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+   {view==='forYou'?<Pulse session={session} locale={locale}/>:<div className="daily-empty" role="status">
+    <p>{view==='following'?c.followingOff:c.communitiesOff}</p>
+   </div>}
   </section>
-  <section aria-label={t('updates')} className="discovery">
-   {([[Layers3,'updates','blue'],[Sparkles,'talent','violet'],[BriefcaseBusiness,'opportunities','teal']] as const).map(([Icon,k,tone])=>
-    <article className="section-card" data-tone={tone} key={k}><span className="tile-icon"><Icon size={20} aria-hidden/></span>
-    <h2>{t(k)}</h2><p>{t('empty')}</p></article>)}
-  </section>
-  <section className="promise"><h2>{t('work')}</h2><p>{t('workSub')}</p></section>
- </>;
+ </div>;
 }

@@ -10,7 +10,7 @@ Baseline: `foundation/web-shell` at `6c65a14939a3c589f58eb8895fb5b0db1ae31ddf` (
 
 - **EVOLVE** is the working platform name. **ORIGIN** is a distinct evidence record/certificate, not a second app, patent, guarantee of ownership or statement of originality. The provided EVOLVE rising-E lockup is a candidate, not trademark clearance. The profile and mobile screenshots guide the clean visual hierarchy; older ORIGIN/NEXORA/NEXUS screens are references, not names, page order or content to copy.
 - Mission: help independent creators, developers and designers find opportunity, funding, paid work and collaborators without being required to reveal their work. Preserve the six pillars: Create, Discover, Work, Grow, Connect and Trust. Don’t put six pillar buttons in the bottom bar.
-- Current mobile order overrides the older mock: Home, Explore, Create, Gigs, Messages. Profile and Settings stay in the avatar drawer; language/appearance stay under Settings. Notifications stay in the header. Mobile navigation hides on downward scroll and returns upward. English, French, Arabic, Persian, Japanese, Spanish, Russian, Portuguese, Simplified Chinese and German are in the shell. Arabic/Persian reverse content only, not chrome positions. Keep Evolve-native palette labels and independently colored icons.
+- The Product Owner-approved mobile order supersedes the earlier Create tab: Home, Explore, Cast, Gigs, Messages. Create stays in the existing left account drawer and a compact Home card beside a separate ORIGIN action. Profile and Settings stay in the avatar drawer; language/appearance stay under Settings. Notifications stay in the header. Mobile navigation hides on downward scroll and returns upward. English, French, Arabic, Persian, Japanese, Spanish, Russian, Portuguese, Simplified Chinese and German are in the shell. Arabic/Persian reverse content only, not chrome positions. Keep Evolve-native palette labels and independently colored icons.
 - First journey: private Forge draft → separate ORIGIN registration → creator-approved teaser or scoped grant → relevant company request. No draft or evidence counts as public just because it exists. ORIGIN preserves exact bytes or an explicitly provided local fingerprint, history, trusted signing/time evidence and authorized verification. Public verification must not reveal confidential metadata, guessable private hashes, original files or contributor identities without permission.
 - Second journey: close a pitch without publishing the work → explicitly choose which contribution credit can appear on Passport → make eligible hiring contact possible. Default: no public credit. Represent the type of evidence and the creator’s role, not ownership inferences. A withdrawn credit stops being exposed on EVOLVE; do not promise to retract copies already taken by a recipient. Original evidence, public disclosure consent and pitch lifecycle remain independently owned.
 - Cloudflare is a candidate for R2 and the internal LLM adapter. Keep locked or private drafts out of model input by default, with no AI authority over identity, grants, money, moderation outcomes or proof. A failed Cloudflare Worker build from README-only `main` is not a reason to switch web providers or populate `main`.
@@ -19,7 +19,7 @@ Baseline: `foundation/web-shell` at `6c65a14939a3c589f58eb8895fb5b0db1ae31ddf` (
 
 | Packet | Smallest useful outcome | Evidence required |
 |---|---|---|
-| Identity, shell and entrance | The Home page leads to real private drafting, not a misleading registration. Discovery remains separate; unfinished screens remain honest. | Home render and configured/unconfigured coverage, phone/RTL browser test, route guard and exact-head CI. Final naming and reachability must be tracked independently. |
+| Identity, shell and entrance | Home becomes a daily-use social surface; the compact creation card preserves real private drafting, not a misleading registration. Discovery remains separate; unfinished screens remain honest. | Home render and configured/unconfigured coverage, phone/RTL browser test, route guard and exact-head CI. Final naming and reachability must be tracked independently. |
 | Access and proof | Identity resolves a permissioned creator; Forge owns the draft/project, Lock owns ORIGIN and explicit disclosures, Global Media owns protected bytes. | Immutable registration, protected originals and derivatives, read-back of granted fields, no discovery leakage, cross-account denials, revoke tested. Add no tables until domain/contract/policy is specified. |
 | Closed-pitch credit | Close a pitch without republishing work; let the correct contributor opt into a minimal Passport credit and accept a hiring inquiry. | Consent, default invisible state, claim ownership, proof-boundary labels, revoke and no-leak tests across Passport, Explore and Gateway. |
 | Discovery and work | Publish only opt-in public records; connect company opportunities to permissioned creator contact; enable GigSwap hiring and contract milestones. | End-to-end create/read/update, eligibility, two-sided acceptance, loading/empty/error states and negative permission tests. Financial capabilities stay disabled until individually eligible. |
@@ -45,7 +45,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 
 | Original item | Current evidence |
 |---|---|
-| Finalize mobile bottom navigation | Partial: current order implemented; release regressions still required |
+| Finalize mobile bottom navigation | Partial: Home, Explore, Cast, Gigs, Messages implemented and local browser-verified; hosted revision not promoted; Cast mechanics still open |
 | Finalize extended application menu | Partial: avatar drawer live; scoped destinations and capability rules incomplete |
 | Design all six themes | Partial: shipped palettes supersede historic six-theme candidate sets; contrast certification open |
 | Finalize global component styles | Partial: shared styles; full component states and acceptance open |
@@ -57,7 +57,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Original item | Current evidence |
 |---|---|
 | Welcome, sign in and onboarding | Partial: configured email callback and draft route; real public mail and onboarding open |
-| Home and social feed | Partial: Home entry; social feed not connected |
+| Home and social feed | Partial: compact Home and a gated text-only Pulse slice verified locally; Following, Worlds and hosted acceptance remain |
 | Explore and discovery | Partial: discovery route; no public or private indexes wired |
 | Profile and Passport | Partial: [named Passport credit and hiring contact](passport-credit.md); staging API/browser fixture verified; broader Passport and company discovery remain open |
 | Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) staging API/DAL and published web bundle verified; ORIGIN and Passport are separate gates |
@@ -66,7 +66,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | GigSwap and Contracts | Partial: Gigs shell only; hiring, milestones and contracts not connected |
 | Spark and ICL | Open: support and launch lanes |
 | Deals and Capital | Open: partnership, investment and deal protections |
-| Messages, Worlds and Live | Partial: route only; realtime, groups and privacy open |
+| Messages, Worlds and Live | Partial: canonical Link and Worlds delivery open; Cast is a subordinate feature, not a 47th gate; Live remains open |
 | Gaming and Crypto | Open: separate strands; rollout eligibility open |
 | Governance and administration | Open: permission, audit, appeals and operations |
 
@@ -113,7 +113,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Measure retention and successful collaborations | Open: reliable metrics need live cohorts |
 | Prepare Android and iOS releases | Open: no production native builds |
 
-Current delivery order: Global Media → Organizations → Permissioned Discovery → Gateway & Scout. Do not enable uploads or mark Global Media complete with local test or Cloudflare REST evidence only.
+Current delivery order: Home/navigation → Pulse → Link/Messages → Notifications → Worlds → Cast. Continue the company verification and Permissioned Discovery staging gates independently; finish both before Gateway & Scout. Then continue GigSwap → Contracts → ledger/Solana Devnet → Spark/ICL → remaining approved features. Keep the private Passport avatar gate scoped; broader Global Media stays open until its own hosted evidence exists.
 
 **Global Media staging evidence, 2026-12-03.** Candidate `ae38c088a26512aa35ac1cc0cd765f5b397a3db4` passed [CI 47034152722](https://github.com/funmarket/Evolve/actions/runs/47034152722). In EVOLVE staging Supabase, migration `evolve_0008_global_media` is recorded as `20261203044003`; verified forced RLS, three ownership policies, the Passport owner-scoped FK, no `anon`/`authenticated` schema usage, no anonymous cleanup execution, and zero assets. Cloudflare management API verified Standard/WEUR bucket settings and synthetic PUT, listing, overwrite, deletion, and zero residual probe keys. The connector did not return object bytes and lacked token-management permission. This is not signed S3 adapter/byte-read-back evidence, an app authorization test, or the orphan reconciliation gate. The initial checkpoint used staging API/web revision `d76bf055b1d4c64583442b0ff279d7cb3a8d55f5` with uploads off. The later hosted rollout and exact checks follow below. Public media, confidential documents, video and original evidence storage are separate, unverified capabilities.
 
@@ -128,16 +128,36 @@ Current delivery order: Global Media → Organizations → Permissioned Discover
 
 - **Global Media foundation acceptance passed for the private Passport avatar slice.** Railway pre-deploy `8cfde7da-90da-4c8c-9e5c-a54a8a743b75` on `c9032c53f6fc94086c3befc0cb209d727e6dc7e0` ([CI 47041465431](https://github.com/funmarket/Evolve/actions/runs/47041465431)) verified with real R2 and staging Postgres that the first replacement derivative was stored, a conditional provider write was rejected (HTTP 412), and the previously saved reference and exact bytes remained intact. The probe affected only a disposable fixture. Verified zero objects under its prefix and zero fixture rows after cleanup. Removed the temporary pre-deploy command; replacement staging API `ed097847-e4ff-4d02-8493-5136cedfe946` passed health checks. Nothing beyond private Passport avatars is enabled by this gate.
 
-**Next in order:** [Organizations staging packet](organizations-foundation.md), then Permissioned Discovery, then Gateway & Scout. No company feature is credited as delivered by the packet.
+**Original company track prerequisite (still applies):** [Organizations staging packet](organizations-foundation.md), then Permissioned Discovery, then Gateway & Scout. No company feature is credited as delivered by this planning packet. The social delivery track does not bypass or wait globally on these independent gates.
 
 ### Private Organizations foundation passed on staging
 
 Exact staging application revision `81fbac6aa153991a550baf53da95d0d0824b89ae`, [CI 47043213896](https://github.com/funmarket/Evolve/actions/runs/47043213896), Railway `47380fe9-98ef-4841-8c6c-11501913c5b1`, Vercel `dpl_77t19U41BjVeVnFqQpJ5MsGfUTyP`. Staging Supabase records `evolve_0009_organizations_foundation` version `20261203053249`; both company tables have forced RLS, anon and authenticated have no schema usage, and app runtime cannot update verification. Hosted Chromium at 390px used two disposable real Supabase sessions; private creation, anonymous and unrelated denial, pending name-only disclosure, named acceptance/read, denied editing, revocation and no horizontal overflow passed. Both fixtures and their company/invitation were removed. Company verification, reviewer tools, directory and downstream opportunity workflow are not part of this tranche.
 
-Next authorized slice: [Permissioned Discovery](permissioned-discovery.md). Do not call open company verification or Gateway/Scout delivered.
+Company track: verify the revised company verification workflow on staging before [Permissioned Discovery](permissioned-discovery.md). Do not call company verification or Gateway/Scout delivered.
 
 ### Company verification and Permissioned Discovery candidates
 
 Independent registry plus applicant representation review and unique verified registry identity passed [CI 47052997474](https://github.com/funmarket/Evolve/actions/runs/47052997474) at `83970bfdb8e65468be45b6777823656bf75acce4`. Migration `0010` awaits staging approval. Last verified applied migration is `0009`; no actual company is certified and downstream Discovery is disabled. The older registry-only `50b8517` migration is superseded. Discovery implementation and its first tests are present behind separate server/web flags; no hosted gate is credited. See [verification procedure](organization-verification.md) and [Permissioned Discovery](permissioned-discovery.md).
 
 **Creator preview follow-up (local evidence only).** Permissioned Discovery now uses the same four-field teaser card for creator preview and company review. Creator consent is still explicit and resets on edits. The company reference hint and ineligible-company state are available in all ten interface languages. Chromium at 390px with a fixture transport verified preview, consent/edit behavior and Arabic/Persian mixed direction; the isolated PostgreSQL-compatible SQL+HTTP test verified that a personal reference cannot create a teaser. Local `npm run check` passed (66 tests, web/API typecheck and web build). This does not change the required independent company-verification and hosted Discovery acceptance sequence or enable the feature.
+
+
+## Product priority correction: daily social use and Cast
+
+The [social foundation delivery plan](social-foundation.md) records the approved navigation and delivery order, separately from measured implementation. Preserve verified Forge, ORIGIN, Passport, scoped Global Media and Organizations. The approved social track adds no auto-publication from draft or evidence records, no duplicate chat engine, and no additional checklist gate. Track Cast under Stage 2 (Messages, Worlds and Live) and its acceptance evidence under Stages 3–5. VoteUp is a proposal within Worlds, not an accepted feature or a financial decision mechanism.
+
+- [ ] **Home/navigation:** Compact Create/ORIGIN plus reachable authorized destinations. Translation, Arabic/Persian content-only RTL, mobile scroll, existing creator flow and shell acceptance.
+- [ ] **Pulse:** Persisted, authorized posts, comments, reactions, bookmarks and sharing. Distinct For You, Following and Communities views; real load/error/empty states. Private drafts and evidence never enter the feed automatically.
+- [ ] **Link and Notifications:** Canonical conversation and delivery policies; durable recipient-scoped events, badges/read actions and destinations that recheck current authorization. No notification previews of private text.
+- [ ] **Worlds:** Public/private membership and roles, invite/request lifecycle, channel configuration, moderation and integration with Link/Pulse. VoteUp proposal needs its own permission and abuse acceptance.
+- [ ] **Cast:** 240-character anonymous bottles, one global pool, server-controlled 12-hour float and 3-hour new conversations, atomic pickup + Link thread + first message, scoped realtime, mutual reveal, protected media, block/report and cleanup. Test report submission just before expiry: normal participant access closes, while authorized moderators can review only minimum evidence retained under the filed-report policy. Native Cast eligibility is a separate open distribution gate; approved web work can continue independently. See [Apple App Review Guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content).
+
+Report each accepted slice against an exact source revision, CI run, deployment revision, actual persistence and hosted behavior. Do not use illustrations, fixture content, or disabled routes as production evidence.
+
+### Local implementation evidence: Home / Cast navigation and Pulse text slice
+
+- Home renders a compact creation card; Create opens the existing private draft path and is also available in the left drawer. ORIGIN opens the existing private project and evidence workspace; it does not issue a receipt. The bottom bar opens the Cast destination in the third slot; it says clearly that sending/pickup are unavailable. Header, notifications entry, 10 locale options and scroll navigation remain.
+- Pulse has separately gated web and API paths, plus migration `0012_pulse_foundation.sql` (new tables, policies and grants; not applied on staging). Intentional text posts and replies, owner removal, per-account bookmarks, reversible reactions and sign-in-gated share links persist in the isolated PostgreSQL-compatible fixture. The public projection is to active signed-in EVOLVE members only and accepts no private draft, evidence, real-account or company identifiers. Posts use generic member presentation until opt-in profile references are defined.
+- A desktop and phone Chromium run drove the web UI against the real local HTTP handler and disposable database using two synthetic authenticated actors (not real hosted Supabase sessions). Verified reload persistence, post deep link, guest denial, reply, reactions, bookmarks, owner removal, no horizontal overflow and Arabic/Persian content-only RTL. CI and hosted acceptance are tracked separately. Following and Communities are honest unavailable states; not live feed projections.
+- Next product gates: Link ordinary private messaging, durable notifications, Worlds and VoteUp, then Cast's actual bottle and anonymous inbox lifecycle. Before wider Pulse rollout, test authorized profiles/project references, abuse controls and membership/visibility. Keep staging `0010` company verification then `0011` Discovery on the independent track. No hosted rollout, flag, media or migration change in this packet.
