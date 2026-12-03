@@ -1,0 +1,17 @@
+{
+  "name": "evolve",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-03",
+  // Production uses the existing account workers.dev host, after authenticated smoke validation.
+  // Never enable previews or add public routes. Set the token as a Worker secret, not a var.
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "AI_LIMIT", "namespace_id": "91206031", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 }
+  }
+}

@@ -61,7 +61,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Explore and discovery | Partial: discovery route; no public or private indexes wired |
 | Profile and Passport | Open: Passport credits, profile and sharing controls |
 | Forge and project details | Partial: [private Forge lifecycle](forge-lifecycle.md) staging API/DAL and published web bundle verified; ORIGIN and Passport are separate gates |
-| Lock and confidential access | Partial: [ORIGIN registration and named-account grant controls](origin-registration.md); local candidate only until staging verification and inquiry linkage |
+| Lock and confidential access | Partial: [ORIGIN registration and named-account grant controls](origin-registration.md); staging API grant/revoke and signed receipt verified; funding inquiry linkage open |
 | Gateway and companies | Open: opt-in company membership, opportunities and requests |
 | GigSwap and Contracts | Partial: Gigs shell only; hiring, milestones and contracts not connected |
 | Spark and ICL | Open: support and launch lanes |
@@ -79,7 +79,7 @@ Under [Telegram’s blockchain guidelines](https://core.telegram.org/bots/blockc
 | Define API contracts and authorization | Partial: private draft API, bearer verification and RLS |
 | Define Global Media rules | Open: canonical bytes, ACLs, quarantine and lifecycle |
 | Define financial and blockchain boundaries | Partial: web Solana direction, Telegram restriction and mainnet gates |
-| Define internal AI workflows | Open: advisory Cloudflare adapter, evals and access policy |
+| Define internal AI workflows | Partial: [authenticated Cloudflare adapter](internal-ai.md) with all four synthetic hosted operations and privacy denials verified; no user workflow, downstream matching or moderation enabled |
 | Define integration and acceptance tests | Partial: private-draft and shell checks; broader acceptance open |
 
 ## Stage 4 — Engineering foundation
