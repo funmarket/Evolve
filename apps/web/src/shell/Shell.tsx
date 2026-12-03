@@ -1,3 +1,4 @@
+import {BrandLink} from './brand/BrandLink.tsx';
 import {DiscoveryPage,permissionedDiscoveryAvailable} from '../features/discovery/DiscoveryPage.tsx';
 import {useState,useRef,useEffect} from 'react';
 import {NavLink,Link,Route,Routes,useLocation} from 'react-router-dom';
@@ -54,7 +55,7 @@ export function Shell() {
  return <>
  <header className="topbar" dir={dir.shell}><div className="header-inner">
   <button className="avatar" aria-label={t('account')} aria-haspopup="dialog" aria-expanded={panel==='drawer'} onClick={e=>open(e.currentTarget)}><UserRound size={19} aria-hidden/></button>
-  <Link className="wordmark" to="/" aria-label="EVOLVE"><i aria-hidden/>EVOLVE</Link>
+  <BrandLink/>
   <NavLink className="header-alert" data-tone="coral" to={notificationPath} aria-label={unread?`${t('notifications')} · ${unreadLabel}: ${unread.toLocaleString(preferences.locale)}`:t('notifications')}><Bell size={21} aria-hidden/>{unread>0&&<span className="header-alert-count" aria-hidden>{unread>99?'99+':unread.toLocaleString(preferences.locale)}</span>}</NavLink>
  </div></header>
  <main className="content" dir={dir.content}>
