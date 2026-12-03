@@ -10,3 +10,9 @@ Authority: EVOLVE handoff modes and creator journey (private registration → sc
 ## Local candidate and staging gate
 
 The feature-gated creator and company workspace is implemented and locally tested. A named organization must have an active, independently verified company identity and active membership before looking up a safe teaser. A creator must opt in to the exact projection. SQL and HTTP regression tests cover no draft auto-publication, outsider/guest/pending/withdrawn denial, independent verification eligibility, representative revocation, project close, and metadata redaction. Existing UI locales are complete. No staging migration or flags have been applied for this candidate. Wait for the independent company-verification staging gate before enabling. Gateway/Scout, public signup and corporate mail are separate. Validate corporate link scanning and cross-browser/mobile sign-in with a genuinely opted-in mailbox before live company onboarding.
+
+### Creator preview and recipient handoff
+
+Before consent, the creator sees the same four fields as the company’s card: title, safe summary, category and stage. The preview is local and sends nothing. The form directs creators to request the verified card’s company reference from the intended recipient; the personal account reference is not accepted. The page distinguishes having no verified company available from a completed search with no matches. Arabic and Persian content direction and left-to-right references are independent.
+
+The local browser fixture at 390px covers recipient copy, preview and reviewer rendering, reset on edits, correct and incorrect references, and Arabic/Persian mixed-direction content. It substitutes only the browser's API transport; the separate isolated SQL+HTTP regression verifies that an actual personal reference is rejected and creates no teaser. No hosted database, flags or permissions were changed for this packet.

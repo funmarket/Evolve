@@ -59,6 +59,12 @@ test('HTTP exposes separate creator consent and does not elevate ordinary authen
  const native={projectId:draft,organizationId:company,title:'Safe description',summary:'User-approved safe projection',category:'design',stage:'concept',consent:true};
  assert.equal((await call('/teasers','owner','POST',{...native,originalKey:'never'})).status,400);
  assert.equal((await call('/teasers','stranger','POST',native)).status,404);
+ const readOwn=async()=>(await (await call('/mine','owner')).json()).data;
+ const before=await readOwn();
+ const wrongReference=await call('/teasers','owner','POST',{...native,organizationId:companyOwner});
+ assert.equal(wrongReference.status,404,'personal account references cannot target an organization');
+ assert.deepEqual(await readOwn(),before,
+  'a rejected recipient reference creates no teaser');
  const response=await call('/teasers','owner','POST',native);assert.equal(response.status,201);
  const {data:{id}}=await response.json();
  const request=async who=>(await (await call('/review?organization='+company,who)).json()).data;

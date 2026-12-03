@@ -12,4 +12,19 @@ const words:Record<Locale,readonly string[]>={
  'zh-Hans':['经授权的发现','分享安全简介','以公司身份查看','私密草稿','组织引用编号','简介标题','不含隐私的摘要','类别','阶段','我只授权指定组织查看这份简介。我的草稿和 ORIGIN 证据仍然私密。','分享简介','撤回简介','没有匹配的简介。','查找简介','所有类别','软件','设计','游戏','教育','其他','构想','原型','就绪','已撤回'],
  de:['Entdecken mit Freigabe','Eine sichere Vorschau teilen','Als Unternehmen prüfen','Privater Entwurf','Organisationsreferenz','Titel der Vorschau','Zusammenfassung ohne private Angaben','Kategorie','Phase','Nur diese Vorschau wird für die genannte Organisation freigegeben. Mein Entwurf und meine ORIGIN-Nachweise bleiben privat.','Vorschau teilen','Vorschau zurückziehen','Keine passenden Vorschauen.','Vorschauen suchen','Alle Kategorien','Software','Design','Spiele','Bildung','Sonstiges','Konzept','Prototyp','Bereit','Zurückgezogen'],
 };
-export const discoveryCopy=(locale:Locale)=>Object.fromEntries(k.map((key,i)=>[key,words[locale][i]])) as Record<(typeof k)[number],string>;
+const extra:Record<Locale,readonly [string,string,string,string]>={
+ en:['What the company will see','Ask the company for the company reference on its verified card in Organizations, not a personal account reference.','No verified company is available to review teasers.','The teaser could not be shared. Check the selected draft and the company reference.'],
+ fr:['Ce que verra l’entreprise','Demandez à l’entreprise la référence de sa fiche vérifiée dans Organisations, pas la référence d’un compte personnel.','Aucune entreprise vérifiée ne peut consulter les aperçus.','Impossible de partager l’aperçu. Vérifiez le brouillon sélectionné et la référence de l’entreprise.'],
+ ar:['ما ستراه الشركة','اطلب من الشركة مرجعها الظاهر في بطاقتها الموثّقة ضمن المؤسسات، لا مرجع حساب شخصي.','لا توجد شركة موثّقة متاحة لمراجعة النبذات.','تعذّرت مشاركة النبذة. تحقّق من المسودة المحددة ومرجع الشركة.'],
+ fa:['آنچه شرکت می‌بیند','از شرکت بخواهید شناسه روی کارت تأییدشده‌اش در بخش سازمان‌ها را بدهد، نه شناسه حساب شخصی.','شرکت تأییدشده‌ای برای بررسی معرفی‌ها در دسترس نیست.','اشتراک معرفی ممکن نشد. پیش‌نویس انتخاب‌شده و شناسه شرکت را بررسی کنید.'],
+ ja:['会社に表示される内容','個人アカウントのIDではなく、「組織」の認証済みカードにある会社の参照IDを先方に確認してください。','概要を確認できる認証済みの会社がありません。','概要を共有できませんでした。選択した下書きと会社の参照IDを確認してください。'],
+ es:['Lo que verá la empresa','Pide a la empresa la referencia de su ficha verificada en Organizaciones, no la de una cuenta personal.','No hay ninguna empresa verificada disponible para revisar adelantos.','No se pudo compartir el adelanto. Comprueba el borrador seleccionado y la referencia de la empresa.'],
+ ru:['Что увидит компания','Попросите идентификатор с проверенной карточки компании в разделе «Организации», а не идентификатор личного аккаунта.','Нет проверенной компании, доступной для просмотра анонсов.','Не удалось поделиться анонсом. Проверьте выбранный черновик и идентификатор компании.'],
+ pt:['O que a empresa verá','Peça à empresa a referência do cartão verificado em Organizações, não a referência de uma conta pessoal.','Não há empresa verificada disponível para analisar apresentações.','Não foi possível compartilhar a apresentação. Confira o rascunho selecionado e a referência da empresa.'],
+ 'zh-Hans':['公司将看到的内容','请向对方索取“组织”中已验证公司卡片上的编号，而不是个人账户编号。','没有可查看简介的已验证公司。','无法分享简介。请检查所选草稿和公司编号。'],
+ de:['Das sieht das Unternehmen','Bitte das Unternehmen um die Referenz auf seiner verifizierten Karte unter „Organisationen“, nicht um eine persönliche Kontoreferenz.','Es ist kein verifiziertes Unternehmen zum Prüfen der Vorschauen verfügbar.','Die Vorschau konnte nicht geteilt werden. Prüfe den ausgewählten Entwurf und die Unternehmensreferenz.'],
+};
+export const discoveryCopy=(locale:Locale)=>{
+ const [preview,companyHint,noCompany,shareUnavailable]=extra[locale];
+ return {...Object.fromEntries(k.map((key,i)=>[key,words[locale][i]])) as Record<(typeof k)[number],string>,preview,companyHint,noCompany,shareUnavailable};
+};
