@@ -44,8 +44,9 @@
 }
 .ui-pill:disabled{opacity:.55;cursor:not-allowed}
 .ui-pill--primary:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ui-pill--primary:not(:disabled) svg{color:var(--on-accent)}
 .ui-pill--primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 89%,var(--on-accent))}
-.ui-pill--primary:active:not(:disabled){background:color-mix(in srgb,var(--accent) 77%,var(--on-accent))}
+.ui-pill--primary:active:not(:disabled){background:color-mix(in srgb,var(--accent) 82%,var(--on-accent))}
 @media(prefers-reduced-motion:reduce){
  .ui-pill,.daily-switch button,.daily-shortcuts a{transition:none}
 }

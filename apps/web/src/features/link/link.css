@@ -14,4 +14,3 @@
 .link-messages li{max-inline-size:85%;justify-self:start;min-inline-size:0;overflow-wrap:anywhere;padding:.6rem .75rem;background:var(--raised);border-radius:var(--glyph-radius)}
 .link-messages li[data-mine=true]{justify-self:end;background:color-mix(in srgb,var(--raised) 90%,var(--icon-rose))}
 .link-messages p{margin:.15rem 0;color:var(--fg);white-space:pre-wrap}
-.link-page .ui-pill--primary svg{color:inherit}
