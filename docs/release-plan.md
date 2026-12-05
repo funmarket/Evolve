@@ -182,3 +182,49 @@ Report each accepted slice against an exact source revision, CI run, deployment 
 ### Local implementation evidence: Worlds membership and visibility
 
 [Worlds foundation](worlds-foundation.md) implements a gated public/private community membership slice: opt-in public directory, expiring one-use private invitation codes with mandatory owner approval, role-bound reviews and audited revocation. Nonmembers cannot read private metadata or use a code as a grant. The isolated SQL/API and local desktop/phone browser checks exercised owner, pending, member, revoked, outsider and guest states. Migrations `0015` and `0016` are unapplied, both feature flags remain off, and hosted acceptance is open. No channels, community posts, VoteUp, Drift rooms or working Cast are credited. Link remains the sole message authority; see [Cast and Drift boundaries](cast-drift.md).
+
+### Local-only Drift room membership
+
+[Drift membership](cast-drift.md#local-membership-implementation) adds one
+standing room and internal join, nickname change, session and leave commands
+using the canonical Link message store and delivery grants. Disposable
+database tests cover anonymous projection, duplicate nickname denial,
+historical nickname protection, leave/expiry/suspension, outsider and browser-role
+denial, and subsequent Link read/send denial. This is not browser or hosted
+acceptance. Migrations `0019`–`0020` were not applied to staging. Drift UI,
+profile eligibility, realtime, reports, media and Cast remain open; no release
+gate closed.
+
+### Local-only Drift reference UI and text pilot
+
+[The reference room walkthrough](cast-drift.md#local-reference-room-walkthrough)
+adds the gated room and real Link text delivery. Local `npm run check` passed
+with 94 tests; synthetic two-account Chromium exercised the text lifecycle,
+phone-width and desktop layouts, Arabic direction and simulated composer
+viewport. Actual phone keyboard, native Telegram and hosted acceptance
+remain open. No hosted rollout or release gate closed.
+
+### Local-only Cast pool
+
+The [shared Cast pool](cast-drift.md#local-only-shared-cast-pool) supports
+internal launch and per-viewer availability. Tests cover server expiry,
+character limit, idempotency, pacing, authorization and exclusion of the
+caster and blocked pairs. The local check passed 96 tests, type checking and
+build; 21 ordered migrations replayed in a disposable database. No pickup,
+UI, hosted migration, deployment or release gate closed.
+
+### Local-only atomic Cast pickup
+
+[Cast pickup](cast-drift.md#local-only-cast-pickup) ports the reference behavior
+into one Cast/Link transaction. Local `npm run check` passed 100 tests, types
+and build; two independent connections to an isolated PostgreSQL database
+proved one winner, rollback, and retry without consuming a second bottle.
+No browser or hosted acceptance, new API, or release-gate closure.
+
+### Local-only Cast launch and pickup screen
+
+[The gated Cast pilot](cast-drift.md#local-cast-launch-and-pickup-screen)
+passed 102 local tests, type checks and build. The two-user Chromium run
+exercised a real launch and pickup over HTTP against disposable persistence.
+All 24 migrations replayed on isolated PostgreSQL; claim competition,
+rollback and retry still passed. No hosted deployment or release gate closed.

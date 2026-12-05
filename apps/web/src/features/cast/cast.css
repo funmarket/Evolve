@@ -2,3 +2,16 @@
 .cast-banner-copy{min-inline-size:0}
 .cast-bottle-art{display:block;inline-size:100%;block-size:auto;pointer-events:none;user-select:none}
 @media(max-width:350px){.cast-banner .daily-banner-lead{gap:.4rem}.cast-banner .daily-glyph{inline-size:34px;block-size:34px}}
+
+.cast-pool{display:grid;gap:.8rem;margin-block:1rem;padding:1rem}
+.cast-pool-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:.3rem}
+.cast-pool-tabs button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;background:transparent;border:1px solid transparent;border-radius:10px;font-size:.88rem;font-weight:700;text-align:center}
+.cast-pool-tabs button[aria-pressed=true]{color:var(--icon-violet,var(--accent));background:var(--raised);border-color:var(--border)}
+.cast-compose label,.cast-opened header,.cast-floating li{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+.cast-compose label small{color:var(--muted);font-variant-numeric:tabular-nums}
+.cast-compose textarea{width:100%;resize:vertical;margin-block:.45rem;border:1px solid var(--border);border-radius:14px;color:var(--fg);background:var(--bg);font:inherit;padding:.72rem}
+.cast-pool .primary{margin:0;border:1px solid var(--border)}.cast-pool .primary:disabled{opacity:.5;cursor:default}
+.cast-floating ul{list-style:none;padding:0;margin:.65rem 0 0;display:grid;gap:.45rem}
+.cast-floating li,.cast-opened{background:var(--raised);padding:.58rem .65rem;border:1px solid var(--border);border-radius:12px}
+.cast-floating li span{display:flex;align-items:center;gap:.35rem;color:var(--muted)}
+.cast-content{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}

@@ -18,3 +18,28 @@ This packet delivers one canonical, gated Web/Telegram messaging entry point, us
 - Open: names/avatars under explicit profile permission, realtime and unread/read delivery, durable notifications, media, spam moderation/report retention, and Worlds/Contract/Cast adapters. No production clearance or ongoing contact permission is claimed.
 
 Local verification uses the actual Node API and PostgreSQL-compatible test persistence. Synthetic auth fixtures are separate from hosted Supabase authentication. Tests include opt-in/revoke, non-owner denial and consent, disabled feature, raw role denials, retry conflicts, reciprocal block/unblock, pagination and rate limits. Browser tests at 390px and desktop drive the reference/request/accept, two-way message/readback and refresh, outsider and signed-out denial, block, unblock and Arabic/Persian layout. Parallel requests in PGlite do not prove production multi-connection behavior.
+
+## Internal room delivery foundation
+
+Migration `0019_link_room_delivery.sql` adds an internal contract for room-scoped
+text delivery. Both direct and room messages use `link.messages`; a database
+constraint requires exactly one destination. Direct threads and their notification
+queries are unchanged. Rooms are not direct threads and are not listed in the
+direct inbox. This migration creates no room or delivery grant.
+
+The feature that owns the room decides who may join and which temporary alias may
+be used. It must provision and revoke a Link delivery grant through a trusted
+server command; this packet deliberately ships no grant writer, route, or public
+flags. Reads and sends require an active account and an unexpired grant. Reads
+exclude blocked pairs, suspended authors, expired messages, and every other
+room. The message projection returns the alias snapshot, not the account ID.
+The server stamps delivery and three-hour expiry, limits sends, and checks
+idempotent retries without broadcasting identity.
+
+Local SQL/adapter tests cover existing direct message preservation, cross-room
+and outsider denial, alias snapshots, block filtering, revoked and expired
+grants, message expiry, rate limiting, pagination, and raw database permissions.
+Room expiry here hides expired messages; physical retention and cleanup are a
+separate gate. The Drift room, alias onboarding, roster, realtime, moderation,
+media, and Cast are not enabled or delivered by this packet. Apply nothing on
+hosted staging until the feature is wired and reviewable.
