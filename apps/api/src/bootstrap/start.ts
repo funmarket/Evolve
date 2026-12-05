@@ -1,3 +1,8 @@
+import {makeCastHandler} from '../modules/cast/http/cast.ts';
+import {makePgCastPool} from '../modules/cast/infrastructure/pgPool.ts';
+import {makeDriftHandler} from '../modules/drift/http/drift.ts';
+import {makePgDriftMembership} from '../modules/drift/infrastructure/pgMembership.ts';
+import {makePgRoomDelivery} from '../modules/link/infrastructure/pgRoomDelivery.ts';
 import {makeWorldsHandler} from '../modules/worlds/http/worlds.ts';
 import {makePgWorlds} from '../modules/worlds/infrastructure/pgWorlds.ts';
 import {makeNotificationsHandler} from '../modules/notifications/http/notifications.ts';
@@ -107,6 +112,14 @@ async function start() {
     const linkEnabled=process.env.EVOLVE_LINK_ENABLED==='true';
     if(linkEnabled)await database.verifyLinkRuntime();
     const linkHandler=makeLinkHandler(linkEnabled?makePgLink(database.db):null,resolveActor);
+    const driftEnabled=process.env.EVOLVE_DRIFT_ENABLED==='true';
+    if(driftEnabled)await database.verifyDriftRuntime();
+    const driftHandler=makeDriftHandler(driftEnabled?{
+      membership:makePgDriftMembership(database.db),delivery:makePgRoomDelivery(database.db),
+    }:null,resolveActor);
+    const castEnabled=process.env.EVOLVE_CAST_ENABLED==='true';
+    if(castEnabled)await database.verifyCastRuntime();
+    const castHandler=makeCastHandler(castEnabled?makePgCastPool(database.db):null,resolveActor);
     const notificationsEnabled=linkEnabled&&process.env.EVOLVE_NOTIFICATIONS_ENABLED==='true';
     if(notificationsEnabled)await database.verifyNotificationsRuntime();
     const notificationsHandler=makeNotificationsHandler(notificationsEnabled?makePgNotifications(database.db):null,resolveActor);
@@ -127,6 +140,8 @@ async function start() {
       const path=new URL(request.url).pathname;
       if(path==='/api/v1/worlds'||path.startsWith('/api/v1/worlds/'))return worldsHandler(request);
       if(path==='/api/v1/notifications'||path.startsWith('/api/v1/notifications/'))return notificationsHandler(request);
+      if(path.startsWith('/api/v1/cast/'))return castHandler(request);
+      if(path.startsWith('/api/v1/drift/'))return driftHandler(request);
       if(path.startsWith('/api/v1/link/'))return linkHandler(request);
       if(path==='/api/v1/pulse'||path.startsWith('/api/v1/pulse/'))return pulseHandler(request);
       if(path.startsWith('/api/v1/discovery/'))return discoveryHandler(request);

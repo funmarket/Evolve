@@ -80,6 +80,26 @@ export function openDatabase(connectionString: string) {
         AND NOT has_table_privilege(current_user,'notifications.items','SELECT') AS allowed`);
       if(!rows[0]?.allowed)throw new Error('Expected the restricted Notifications runtime role');
     }),
+    verifyCastRuntime: () => db.transaction(async tx => {
+      const {rows}=await tx.query<{allowed:boolean}>(`SELECT
+        has_function_privilege(current_user,'cast_pool.launch(text,uuid)','EXECUTE')
+        AND has_function_privilege(current_user,'cast_pool.pick_up(uuid)','EXECUTE')
+        AND has_function_privilege(current_user,'cast_pool.floating()','EXECUTE')
+        AND has_function_privilege(current_user,'cast_pool.availability()','EXECUTE')
+        AND NOT has_table_privilege(current_user,'cast_pool.bottles','SELECT')
+        AND NOT has_function_privilege(current_user,'link.open_cast_chat(uuid,uuid,uuid,text,timestamptz)','EXECUTE') AS allowed`);
+      if(!rows[0]?.allowed)throw new Error('Expected the restricted Cast runtime role');
+    }),
+    verifyDriftRuntime: () => db.transaction(async tx => {
+      const {rows}=await tx.query<{allowed:boolean}>(`SELECT
+        has_function_privilege(current_user,'drift.membership(text,text)','EXECUTE')
+        AND has_function_privilege(current_user,'link.room_read(uuid,timestamptz,uuid)','EXECUTE')
+        AND has_function_privilege(current_user,'link.room_send(uuid,text,uuid)','EXECUTE')
+        AND NOT has_function_privilege(current_user,'link.room_grant_change(uuid,uuid,text,text,interval)','EXECUTE')
+        AND NOT has_table_privilege(current_user,'link.room_access','SELECT')
+        AND NOT has_table_privilege(current_user,'link.messages','SELECT') AS allowed`);
+      if(!rows[0]?.allowed)throw new Error('Expected the restricted Drift runtime role');
+    }),
     verifyLinkRuntime: () => db.transaction(async tx => {
       const {rows}=await tx.query<{allowed:boolean}>(`SELECT
         has_function_privilege(current_user,'link.read(text,uuid,timestamptz,uuid)','EXECUTE')

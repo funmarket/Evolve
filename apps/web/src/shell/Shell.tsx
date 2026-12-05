@@ -1,3 +1,5 @@
+import {DriftPage} from '../features/drift/DriftPage.tsx';
+import {driftEnabled} from '../features/drift/api.ts';
 import {AccountDrawerIdentity} from './AccountDrawerIdentity.tsx';
 import {AccountAvatar} from './AccountAvatar.tsx';
 import {useAccountAvatar} from '../features/passport/useAccountAvatar.ts';
@@ -49,6 +51,7 @@ export function Shell() {
  const unread=useUnreadNotifications(webSession,notifyRevision,loc.pathname);
  const unreadLabel=notificationCopy(preferences.locale).unread;
  const navHidden=useScrollNavigation(loc.pathname);
+ const driftFullScreen=driftEnabled&&signedIn&&loc.pathname==='/drift';
  const t=(key:Label)=>messages[preferences.locale][key];
  const dir=direction(preferences.locale);
  const open=(button:HTMLButtonElement)=>{trigger.current=button;setPanel('drawer');};
@@ -57,18 +60,19 @@ export function Shell() {
  useEffect(()=>{window.scrollTo(0,0);},[loc.pathname]);
  const empty=(title:Label,body:Label)=><section className="empty-page"><p className="eyebrow">{t('preview')}</p><h1>{t(title)}</h1><p>{t(body)}</p></section>;
  return <>
- <header className="topbar" dir={dir.shell}><div className="header-inner">
+ {!driftFullScreen&&<header className="topbar" dir={dir.shell}><div className="header-inner">
   <button className="avatar" aria-label={t('account')} aria-haspopup="dialog" aria-expanded={panel==='drawer'} onClick={e=>open(e.currentTarget)}><AccountAvatar src={avatar.src}/></button>
   <BrandLink/>
   <NavLink className="header-alert" data-tone="coral" to={notificationPath} aria-label={unread?`${t('notifications')} · ${unreadLabel}: ${unread.toLocaleString(preferences.locale)}`:t('notifications')}><Bell size={21} aria-hidden/>{unread>0&&<span className="header-alert-count" aria-hidden>{unread>99?'99+':unread.toLocaleString(preferences.locale)}</span>}</NavLink>
- </div></header>
+ </div></header>}
  <main className="content" dir={dir.content}>
   <Routes>
    <Route path="/" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)} companiesAvailable={organizationsAvailable&&Boolean(supabase)} session={webSession}/>}/><Route path="/telegram" element={<Home t={t} locale={preferences.locale} draftsAvailable={Boolean(supabase)} companiesAvailable={organizationsAvailable&&Boolean(supabase)} session={webSession}/>}/>
    <Route path="/posts/:id" element={<PulsePostRoute locale={preferences.locale} session={webSession}/>}/>
    <Route path="/worlds" element={<WorldsPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/worlds/:id" element={<WorldsPage locale={preferences.locale} session={webSession}/>}/>
-   <Route path="/cast" element={<CastPage locale={preferences.locale}/>}/>
+   <Route path="/drift" element={<DriftPage webSession={webSession} locale={preferences.locale}/>}/>
+   <Route path="/cast" element={<CastPage locale={preferences.locale} webSession={webSession}/>}/>
    <Route path="/explore" element={permissionedDiscoveryAvailable?<DiscoveryPage session={webSession} locale={preferences.locale}/>:empty('explore','subtitle')}/><Route path="/messages" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/messages/:id" element={<LinkPage locale={preferences.locale} session={webSession}/>}/>
    <Route path="/gigs" element={<GigsPage t={t}/>}/><Route path={notificationPath} element={<NotificationsPage t={t} locale={preferences.locale} session={webSession} onRead={()=>setNotifyRevision(v=>v+1)}/>}/>
@@ -82,13 +86,13 @@ export function Shell() {
    <Route path="*" element={<section className="empty-page"><h1>{t('notFound')}</h1><Link to="/">{t('back')}</Link></section>}/>
   </Routes>
  </main>
- <nav className="nav" data-scroll-hidden={navHidden} dir={dir.shell} aria-label="EVOLVE"><div className="nav-inner">
+ {!driftFullScreen&&<nav className="nav" data-scroll-hidden={navHidden} dir={dir.shell} aria-label="EVOLVE"><div className="nav-inner">
   {primaryNavigation.map(item=>{
    const Icon=navIcons[item.id];
    const telegramHome=item.id==='home'&&loc.pathname==='/telegram';
    return <NavLink key={item.id} data-tone={item.tone} to={item.path} end={item.id==='home'} aria-current={telegramHome?'page':undefined} className={telegramHome?'host-active':undefined}><Icon size={20} aria-hidden/>{item.id==='cast'?socialCopy(preferences.locale).cast:t(item.id)}</NavLink>;
   })}
- </div></nav>
+ </div></nav>}
  {panel==='drawer'&&<Overlay kind="drawer" title={t('account')} closeLabel={t('close')} onClose={close}>
    <AccountDrawerIdentity user={signedIn?webSession.session.user.id:null} src={avatar.src}
      account={t('account')} profile={t('profile')} guest={t('guest')}/>
